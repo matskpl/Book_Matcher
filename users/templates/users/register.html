@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Rejestracja - BookMatcher</title>
+</head>
+<body>
+
+    <h2>Zarejestruj się</h2>
+
+    <form method="post">
+        {% csrf_token %} {{ form.as_p }} <button type="submit">Zarejestruj się</button>
+    </form>
+
+</body>
+</html>
