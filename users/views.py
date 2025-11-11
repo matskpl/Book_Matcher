@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from .forms import RegisterForm  
+from .forms import RegisterForm, ProfileForm
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 
@@ -20,4 +20,12 @@ def register(request):
     return render(request, 'users/register.html', {'form': form})
 @login_required
 def profile(request):
-    return render(request, 'users/profile.html')
+    profile = request.user.profile
+    if request.method == 'POST':
+        form = ProfileForm(request.POST, instance=profile)
+        if form.is_valid():
+            form.save()
+            return redirect('profile')
+    else:
+        form = ProfileForm(instance=profile)
+    return render(request, 'users/profile.html', {'form': form})
