@@ -15,10 +15,15 @@
     <p><strong>Nazwa użytkownika:</strong> {{ user.username }}</p>
 
     <br>
-   <form method="post" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button type="submit">Wyloguj się</button>
-</form>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Zaaktualizuj opis</button>
+    </form>
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Wyloguj się</button>
+    </form>
 
 </body>
 </html>
