@@ -1,29 +1,26 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Mój Profil - BookMatcher</title>
-</head>
-<body>
+{% extends "base.html" %}
 
+{% block title %}Mój Profil - Bookmatch{% endblock %}
+
+{% block content %}
+<div class="content-container">
     <h1>Witaj, {{ user.username }}!</h1>
-    <p>To jest Twój profil.</p>
+    <p>To jest Twój profil. Możesz tu przeglądać i edytować swoje informacje.</p>
 
+    <hr>
+    
+    <h2>Twoje dane:</h2>
     <p><strong>E-mail:</strong> {{ user.email }}</p>
-    <p><strong>Imię:</strong> {{ user.first_name }}</p>
-    <p><strong>Nazwisko:</strong> {{ user.last_name }}</p>
+    <p><strong>Imię:</strong> {{ user.first_name|default:"Nie podano" }}</p>
+    <p><strong>Nazwisko:</strong> {{ user.last_name|default:"Nie podano" }}</p>
     <p><strong>Nazwa użytkownika:</strong> {{ user.username }}</p>
 
     <br>
+    
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
         <button type="submit">Zaaktualizuj opis</button>
     </form>
-    <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Wyloguj się</button>
-    </form>
-
-</body>
-</html>
+</div>
+{% endblock %}

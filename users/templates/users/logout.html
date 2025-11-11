@@ -1,15 +1,14 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Wylogowano - BookMatcher</title>
-</head>
-<body>
+{% extends "base.html" %}
 
+{% block title %}Wylogowano - Bookmatch{% endblock %}
+
+{% block content %}
+<div class="content-container">
     <h2>Zostałeś pomyślnie wylogowany.</h2>
-    <p>
-        <a href="{% url 'login' %}">Zaloguj się ponownie</a>
-    </p>
-
-</body>
-</html>
+    <p>Mamy nadzieję, że wrócisz wkrótce!</p>
+    
+    <div class="auth-link" style="text-align: center; margin-top: 2rem;">
+        <p><a href="{% url 'login' %}">Zaloguj się ponownie</a></p>
+    </div>
+</div>
+{% endblock %}
