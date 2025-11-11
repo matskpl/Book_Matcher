@@ -1,16 +1,17 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Rejestracja - BookMatcher</title>
-</head>
-<body>
-
-    <h2>Zarejestruj się</h2>
-
-    <form method="post">
-        {% csrf_token %} {{ form.as_p }} <button type="submit">Zarejestruj się</button>
+{% extends "base.html" %} {% block title %}Rejestracja - Bookmatch{% endblock %} {% block content %}
+<div class="auth-container">
+    <h2>Stwórz konto</h2>
+    
+    <form method="post" class="auth-form" id="registration-form" novalidate>
+        {% csrf_token %}
+        
+        {{ form.as_p }}
+        
+        <button type="submit" class="btn">Zarejestruj się</button>
     </form>
-
-</body>
-</html>
+    
+    <div class="auth-link">
+        <p>Masz już konto? <a href="{% url 'login' %}">Zaloguj się</a></p>
+    </div>
+</div>
+{% endblock %}

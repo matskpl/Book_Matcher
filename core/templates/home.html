@@ -1,10 +1,39 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>BookMatcher</title>
-</head>
-<body>
-<h1>BookMatcher</h1>
-</body>
-</html>
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Witaj w Bookmatch!{% endblock %}
+
+{% block content %}
+
+{% if user.is_authenticated %}
+    <div class="content-container home-guest-container">
+        <h1>Cześć, {{ user.username }}!</h1>
+        <p class="home-welcome-text">
+            Witaj z powrotem w Bookmatch. Jesteś zalogowany.
+        </p>
+        
+        <p>Już niedługo będziesz mógł tutaj przeglądać książki.</p>
+        
+        <br>
+        
+        <a href="{% url 'profile' %}" class="btn">Zobacz swój profil</a>
+    </div>
+
+{% else %}
+    <div class="content-container home-guest-container">
+        <h1>Witaj w Bookmatch!</h1>
+        <p class="home-welcome-text">
+            Wymieniaj się książkami z ludźmi w Twojej okolicy. Działa to jak Tinder, ale dla książkoholików!
+        </p>
+        
+        <p>Zaloguj się lub załóż konto, aby zacząć "matchowanie".</p>
+        
+        <div class="home-buttons home-buttons-wrapper">
+            <a href="{% url 'login' %}" class="btn">Zaloguj się</a>
+            <a href="{% url 'register' %}" class="btn btn-secondary">Zarejestruj się</a>
+        </div>
+    </div>
+
+{% endif %}
+
+{% endblock %}

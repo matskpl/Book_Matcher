@@ -1,20 +1,29 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Logowanie - BookMatcher</title>
-</head>
-<body>
+{% extends "base.html" %}
 
+{% block title %}Logowanie - Bookmatch{% endblock %}
+
+{% block content %}
+<div class="auth-container">
     <h2>Zaloguj się</h2>
 
-    <form method="post">
+    <form method="post" class="auth-form">
         {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+            <div class="errorlist">
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </div>
+        {% endif %}
 
-        {{ form.as_p }} 
-
-        <button type="submit">Zaloguj się</button>
+        {{ form.as_p }}
+        
+        <button type="submit" class="btn">Zaloguj się</button>
     </form>
 
-</body>
-</html>
+    <div class="auth-link">
+        <p>Nie masz konta? <a href="{% url 'register' %}">Zarejestruj się</a></p>
+    </div>
+</div>
+{% endblock %}
