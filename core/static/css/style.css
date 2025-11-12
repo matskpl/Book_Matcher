@@ -258,3 +258,45 @@ main {
 .home-buttons-wrapper {
     margin-top: 2rem;
 }
+
+.profile-form-narrow {
+    max-width: 450px;
+    margin-top: 1rem;
+}
+
+.profile-submit-btn {
+    width: auto;
+    padding: 0.8rem 2rem;
+    margin-top: 1rem;
+    
+    display: inline-block; 
+}
+
+.auth-form textarea,
+.form-input { 
+    width: 100%; /* Rozciągnij na całą szerokość formularza */
+    padding: 0.8rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-family: 'Roboto', sans-serif; /* Ważne: Spójna czcionka */
+    resize: vertical; /* Pozwalamy tylko na zmianę wysokości */
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.auth-form textarea:focus,
+.form-input:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+}
+
+/* Usuwamy domyślne marginey, bo .auth-form p już to robi */
+.auth-form p textarea {
+    margin: 0; 
+}
+
+/* Korekta dla przycisku, który w profilu był zbyt blisko formularza */
+.auth-form button[type="submit"] {
+    margin-top: 1rem;
+}

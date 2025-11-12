@@ -17,10 +17,15 @@
 
     <br>
     
-    <form method="post">
+    <h2>Zaaktualizuj swój opis:</h2> 
+    <form method="post" class="auth-form profile-form-narrow">
         {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Zaaktualizuj opis</button>
+        
+        <p>
+            {{ form.bio }} 
+        </p>
+
+        <button type="submit" class="btn profile-submit-btn">Zaaktualizuj opis</button>
     </form>
-</div>
+    </div>
 {% endblock %}

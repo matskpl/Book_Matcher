@@ -17,3 +17,11 @@ class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
         fields = ['bio']
+        
+        widgets = {
+            'bio': forms.Textarea(attrs={
+                'class': 'form-input', 
+                'rows': 5,
+                'placeholder': 'Napisz coś o sobie i swoich książkowych preferencjach...',
+            })
+        }
