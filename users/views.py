@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from .forms import RegisterForm, ProfileForm
 from .models import Profile
+from books.models import Book
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 
@@ -30,3 +31,11 @@ def profile(request):
     else:
         form = ProfileForm(instance=profile)
     return render(request, 'users/profile.html', {'form': form})
+@login_required
+def user_books(request):
+    user_books = Book.objects.filter(added_by=request.user)
+    books_count = user_books.count()
+    return render(request, 'users/user_books.html', {
+        'user_books': user_books,
+        'books_count': books_count
+    })
