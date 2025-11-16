@@ -1,7 +1,12 @@
 .venv/
+venv/
+env/
+ENV/
 .idea/
 *.sqlite3
 db.sqlite3
 .DS_Store
 Thumbs.db
 __pycache__/
+*.log
+.env

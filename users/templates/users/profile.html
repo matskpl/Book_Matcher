@@ -27,5 +27,11 @@
 
         <button type="submit" class="btn profile-submit-btn">Zaaktualizuj opis</button>
     </form>
+
+    <hr>
+    <div class="profile-links">
+        <a href="{% url 'add_book' %}" class="btn btn-add-book">Dodaj nową książkę</a>
+        <a href="{% url 'user_books' %}" class="btn btn-user-books">Moje książki</a>
     </div>
+</div>
 {% endblock %}

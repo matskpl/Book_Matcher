@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Moje Książki - Bookmatch{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; padding: 20px; text-align: center;">
+    <h1>Moje Książki</h1>
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding: 10px; margin: 10px 0; border: 1px solid; {% if message.tags == 'success' %}color: green; background-color: #d4edda;{% elif message.tags == 'error' %}color: red; background-color: #f8d7da;{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <div style="margin: 20px 0;">
+        <a href="{% url 'profile' %}">← Powrót do profilu</a> |
+        <a href="{% url 'add_book' %}">Dodaj nową książkę</a>
+    </div>
+
+    <p>Łączna liczba książek: <strong>{{ books_count }}</strong></p>
+
+    <hr>
+
+    {% if user_books %}
+        {% for book in user_books %}
+            <div style="border: 1px solid #ddd; padding: 15px; margin: 10px 0; text-align: left;">
+                {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" width="100" style="float: left; margin-right: 15px;">
+                {% endif %}
+                
+                <a href="{% url 'delete_book' book.id %}" onclick="return confirm('Czy na pewno chcesz usunąć: {{ book.title }}?')">
+                   [X] usuń
+                </a>
+                
+                <h3>{{ book.title }}</h3>
+                <p><strong>Autor:</strong> {{ book.author }}</p>
+                <p><strong>Gatunek:</strong> {{ book.get_genre_display }}</p>
+                <p><strong>Rok wydania:</strong> {{ book.publication_year }}</p>
+                {% if book.pages %}
+                    <p><strong>Strony:</strong> {{ book.pages }}</p>
+                {% endif %}
+                {% if book.description %}
+                    <p><strong>Opis:</strong> {{ book.description }}</p>
+                {% endif %}
+                <p><small>Dodano: {{ book.created_at|date:"d.m.Y H:i" }}</small></p>
+                
+                <div style="clear: both;"></div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div style="padding: 40px;">
+            <h3>Nie masz jeszcze żadnych książek!</h3>
+            <p>Dodaj swoją pierwszą książkę, aby rozpocząć budowanie swojej biblioteczki.</p>
+            <a href="{% url 'add_book' %}">Dodaj pierwszą książkę</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

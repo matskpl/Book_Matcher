@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Dodaj Książkę - Bookmatch{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; padding: 20px; text-align: center;">
+    <h1>Dodaj Nową Książkę</h1>
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding: 10px; margin: 10px 0; border: 1px solid; {% if message.tags == 'success' %}color: green; background-color: #d4edda;{% elif message.tags == 'error' %}color: red; background-color: #f8d7da;{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <div style="margin: 20px 0;">
+        <a href="{% url 'profile' %}">← Powrót do profilu</a> |
+        <a href="{% url 'user_books' %}">Moje książki</a>
+    </div>
+
+    <hr>
+
+    <form method="post" enctype="multipart/form-data" style="text-align: left;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div style="text-align: center; margin-top: 20px;">
+            <button type="submit">Dodaj Książkę</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
