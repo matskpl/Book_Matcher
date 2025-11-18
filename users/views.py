@@ -23,6 +23,7 @@ def register(request):
 @login_required
 def profile(request):
     profile, created = Profile.objects.get_or_create(user=request.user)
+    recent_books = Book.objects.filter(added_by=request.user).order_by('-created_at')[:3]
     if request.method == 'POST':
         form = ProfileForm(request.POST, instance=profile)
         if form.is_valid():
@@ -30,7 +31,11 @@ def profile(request):
             return redirect('profile')
     else:
         form = ProfileForm(instance=profile)
-    return render(request, 'users/profile.html', {'form': form})
+    context = {
+        'form': form,
+        'recent_books': recent_books
+    }
+    return render(request, 'users/profile.html', context)
 @login_required
 def user_books(request):
     user_books_query = Book.objects.filter(added_by=request.user)

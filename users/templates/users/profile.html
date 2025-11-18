@@ -33,5 +33,29 @@
         <a href="{% url 'add_book' %}" class="btn btn-add-book">Dodaj nową książkę</a>
         <a href="{% url 'user_books' %}" class="btn btn-user-books">Moje książki</a>
     </div>
+    <hr style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="recent-books-section">
+        <h2>Ostatnio dodane książki</h2>  
+        {% if recent_books %}
+            {% for book in recent_books %}
+                <div style="border: 1px solid #ddd; padding: 15px; margin: 10px 0; text-align: left; overflow: hidden;">
+                    {% if book.cover_image %}
+                        <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" width="80" style="float: left; margin-right: 15px;">
+                    {% endif %}
+                    <h3>{{ book.title }}</h3>
+                    <p><strong>Autor:</strong> {{ book.author }}</p>
+                    <p><strong>Gatunek:</strong> {{ book.get_genre_display }}</p>
+                    <p><strong>Rok wydania:</strong> {{ book.publication_year }}</p>
+                    <p><small>Dodano: {{ book.created_at|date:"d.m.Y H:i" }}</small></p>
+                    <div style="clear: both;"></div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div style="padding: 20px; text-align: center;">
+                <p>Nie masz jeszcze żadnych książek!</p>
+                <a href="{% url 'add_book' %}">Dodaj pierwszą książkę</a>
+            </div>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}
