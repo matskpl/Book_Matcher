@@ -21,6 +21,17 @@ main {
     padding: 2rem 1rem;
 }
 
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+p, div, span {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
 .main-header {
     width: 100%;
     position: fixed;
@@ -139,7 +150,8 @@ main {
 
 .auth-form input[type="text"],
 .auth-form input[type="email"],
-.auth-form input[type="password"] {
+.auth-form input[type="password"],
+.auth-form input[type="number"] {
     width: 100%;
     padding: 0.8rem 1rem;
     border: 1px solid #ddd;
@@ -154,6 +166,33 @@ main {
     box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
 }
 
+.auth-form textarea,
+.form-input { 
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-family: 'Roboto', sans-serif;
+    resize: vertical;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.auth-form textarea:focus,
+.form-input:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+}
+
+.auth-form p textarea {
+    margin: 0; 
+}
+
+.auth-form button[type="submit"] {
+    margin-top: 1rem;
+}
+
 .btn {
     width: 100%;
     padding: 0.9rem;
@@ -166,6 +205,8 @@ main {
     cursor: pointer;
     transition: background-color 0.3s ease;
     text-decoration: none;
+    display: inline-block;
+    text-align: center;
 }
 
 .btn:hover {
@@ -206,43 +247,9 @@ main {
 .btn-secondary {
     background-color: #6c757d;
 }
+
 .btn-secondary:hover {
     background-color: #5a6268;
-}
-
-@media (min-width: 450px) {
-    .home-buttons .btn {
-        display: inline-block;
-        width: auto;
-        margin: 0 0.5rem;
-    }
-}
-
-.content-container {
-    background-color: #ffffff;
-    padding: 2rem;
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    width: 100%;
-    max-width: 600px;
-    text-align: left;
-}
-
-.content-container h1 {
-    margin-bottom: 1rem;
-}
-
-.content-container p {
-    margin-bottom: 1rem;
-    line-height: 1.6;
-}
-
-.btn-danger {
-    background-color: #dc3545;
-}
-
-.btn-danger:hover {
-    background-color: #c82333;
 }
 
 .home-guest-container {
@@ -259,44 +266,357 @@ main {
     margin-top: 2rem;
 }
 
-.profile-form-narrow {
-    max-width: 450px;
-    margin-top: 1rem;
+.content-container {
+    background-color: #ffffff;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 600px;
+    text-align: left;
 }
 
-.profile-submit-btn {
-    width: auto;
-    padding: 0.8rem 2rem;
-    margin-top: 1rem;
-    
-    display: inline-block; 
+.content-container.container-wide {
+    max-width: 1100px;
 }
 
-.auth-form textarea,
-.form-input { 
-    width: 100%; /* Rozciągnij na całą szerokość formularza */
-    padding: 0.8rem 1rem;
-    border: 1px solid #ddd;
+.content-container h1 {
+    margin-bottom: 1rem;
+}
+
+.content-container p {
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+.content-container hr {
+    margin: 1.5rem 0;
+    border: 0;
+    border-top: 1px solid #eee;
+}
+
+.profile-layout {
+    display: flex;
+    gap: 3rem;
+    align-items: stretch; 
+    position: relative; 
+}
+
+.profile-layout::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0; 
+    left: 50%; 
+    width: 2px;
+    background-color: #e0e0e0;
+}
+
+.profile-left {
+    flex: 1; 
+    min-width: 300px;
+    padding-right: 2rem; 
+}
+
+.profile-data-box {
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+}
+
+.profile-bio-section {
+    margin-bottom: 2rem;
+}
+
+.profile-actions {
+    display: flex;
+    flex-direction: column; 
+    align-items: center; 
+    gap: 15px; 
+    margin-top: 2rem; 
+    padding-top: 1.5rem; 
+    border-top: 1px solid #eee;
+}
+
+.btn-add-book,
+.btn-user-books {
+    width: 300px; 
+    padding: 0.8rem 1.2rem;
+    font-size: 1.1rem;
+}
+
+.btn-add-book {
+    background-color: #28a745;
+}
+
+.btn-add-book:hover {
+    background-color: #218838;
+}
+
+.btn-user-books {
+    background-color: #17a2b8;
+}
+
+.btn-user-books:hover {
+    background-color: #138496;
+}
+
+.profile-right {
+    flex: 1;
+    padding-left: 2rem;
+}
+
+.mini-book-card {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee; 
+    align-items: flex-start;
+    min-width: 0; 
+}
+
+.mini-book-card:last-child {
+    border-bottom: none;
+}
+
+.mini-book-cover {
+    width: 80px;
+    height: 100px;
+    background-color: #eee;
+    border: 2px solid #333;
     border-radius: 5px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #555;
+    flex-shrink: 0; 
+}
+
+.mini-book-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mini-book-info {
+    flex: 1; 
+    min-width: 0; 
+    overflow: hidden; 
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.mini-book-info h4 {
+    margin-bottom: 5px;
+    font-size: 1.1rem;
+    color: #000;
+}
+
+.mini-book-desc {
+    font-size: 0.9rem;
+    color: #555;
+    margin-bottom: 5px;
+    line-height: 1.4;
+    word-wrap: break-word; 
+    overflow-wrap: break-word;
+    overflow: hidden; 
+    display: -webkit-box; 
+    -webkit-line-clamp: 3; 
+    -webkit-box-orient: vertical; 
+}
+
+.book-card {
+    display: flex;
+    background-color: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    align-items: start;
+    gap: 1.5rem;
+    transition: box-shadow 0.3s ease;
+}
+
+.book-cover-img {
+    width: 80px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.book-info {
+    flex: 1;
+    min-width: 0; 
+    overflow: hidden; 
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.filter-form {
+    background-color: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    border: 1px solid #e9ecef;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+.btn-nav-action {
+    display: inline-block;
+    padding: 8px 15px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 5px;
+    text-decoration: none;
+    margin: 0 5px;
+    transition: background-color 0.3s, opacity 0.3s;
+    border: 1px solid transparent;
+}
+
+.btn-secondary-action {
+    background-color: #6c757d;
+    color: white;
+}
+.btn-secondary-action:hover {
+    background-color: #5a6268;
+    color: white;
+}
+
+.btn-add-book-action {
+    background-color: #17a2b8; 
+    color: white;
+}
+.btn-add-book-action:hover {
+    background-color: #138496;
+    color: white;
+}
+
+.btn-delete-book {
+    display: inline-block;
+    padding: 3px 8px;
+    margin-left: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: white;
+    background-color: #dc3545; 
+    border: none;
+    border-radius: 3px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-delete-book:hover {
+    background-color: #c82333;
+}
+
+.btn-clear-filters {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    background-color: #f0f0f0;
+    color: #333; 
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.btn-clear-filters:hover {
+    background-color: #e0e0e0;
+    color: #333;
+}
+
+.auth-container h1 {
+    margin-bottom: 1.5rem;
+    color: #1a1a1a;
+    font-weight: 700;
+}
+
+.alert {
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid;
+    border-radius: 5px;
+    text-align: center;
+}
+
+.alert-success {
+    color: #155724;
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+}
+
+.alert-error {
+    color: #721c24;
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
+}
+
+.nav-secondary-small {
+    margin: 1.5rem 0;
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+.nav-link-secondary {
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+.nav-link-secondary:hover {
+    color: #0056b3;
+    text-decoration: underline;
+}
+
+.nav-secondary-small .separator {
+    margin: 0 8px;
+    color: #666;
+}
+
+.form-submit-wrapper {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.form-submit-wrapper .btn-add-book {
+    width: 250px; 
+    background-color: #28a745; 
     font-size: 1rem;
-    font-family: 'Roboto', sans-serif; /* Ważne: Spójna czcionka */
-    resize: vertical; /* Pozwalamy tylko na zmianę wysokości */
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    padding: 0.7rem;
 }
 
-.auth-form textarea:focus,
-.form-input:focus {
-    outline: none;
-    border-color: #007bff;
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+.form-submit-wrapper .btn-add-book:hover {
+    background-color: #218838;
 }
 
-/* Usuwamy domyślne marginey, bo .auth-form p już to robi */
-.auth-form p textarea {
-    margin: 0; 
+.btn-user-books-action {
+    background-color: #17a2b8;
+    color: white;
 }
-
-/* Korekta dla przycisku, który w profilu był zbyt blisko formularza */
-.auth-form button[type="submit"] {
-    margin-top: 1rem;
+.btn-user-books-action:hover {
+    background-color: #138496;
+    color: white;
 }
