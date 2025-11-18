@@ -30,6 +30,9 @@ def profile(request):
             return redirect('profile')
     else:
         form = ProfileForm(instance=profile)
+    return render(request, 'users/profile.html', {'form': form})
+@login_required
+def user_books(request):
     user_books_query = Book.objects.filter(added_by=request.user)
 
     author_filter = request.GET.get('author', '')
@@ -63,19 +66,10 @@ def profile(request):
         'genre': genre_filter
     }
     context = {
-        'form': form,
         'user_books': user_books_query,
         'books_count': books_count,
         'genre_choices': Book.GENRE_CHOICES,
         'filters': current_filters, 
         'current_sort': sort_by
     }
-    return render(request, 'users/profile.html', context)
-@login_required
-def user_books(request):
-    user_books = Book.objects.filter(added_by=request.user)
-    books_count = user_books.count()
-    return render(request, 'users/user_books.html', {
-        'user_books': user_books,
-        'books_count': books_count
-    })
+    return render(request, 'users/user_books.html', context)
