@@ -3,49 +3,49 @@
 {% block title %}Moje Książki - Bookmatch{% endblock %}
 
 {% block content %}
-<div style="max-width: 800px; margin: 0 auto; padding: 20px; text-align: center;">
-    <h1>Moje Książki</h1>
+<div class="content-container container-wide">
+    <h1 style="text-align: center;">Moje Książki</h1>
+    
     {% if messages %}
-        {% for message in messages %}
-            <div style="padding: 10px; margin: 10px 0; border: 1px solid; {% if message.tags == 'success' %}color: green; background-color: #d4edda;{% elif message.tags == 'error' %}color: red; background-color: #f8d7da;{% endif %}">
-                {{ message }}
-            </div>
-        {% endfor %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
     {% endif %}
     
-    <div style="margin: 20px 0;">
-        <a href="{% url 'profile' %}">← Powrót do profilu</a> |
-        <a href="{% url 'add_book' %}">Dodaj nową książkę</a>
+    <div class="nav-secondary" style="text-align: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'profile' %}" class="btn-nav-action btn-secondary-action">← Powrót do profilu</a>
+        <a href="{% url 'add_book' %}" class="btn-nav-action btn-add-book-action">Dodaj nową książkę</a>
     </div>
 
-    <hr style="margin-top: 2rem; margin-bottom: 2rem;">
+    <hr>
 
     <div class="user-books-section">
-        <h2>Moje Książki ({{ books_count }})</h2>
+        <h2>Twoja Biblioteka ({{ books_count }})</h2>
 
         <form method="get" action="{% url 'user_books' %}" class="filter-form">
             <div class="filter-field">
-                <label for="sort_by">Sortuj według:</label>
+                <label for="sort_by">Sortowanie:</label>
                 <select name="sort_by" id="sort_by">
-                    <option value="date_desc" {% if current_sort == 'date_desc' %}selected{% endif %}>
-                        Data dodania (najnowsze)
-                    </option>
-                    <option value="title_asc" {% if current_sort == 'title_asc' %}selected{% endif %}>
-                        Alfabetycznie (A-Z)
-                    </option>
-                    <option value="year_desc" {% if current_sort == 'year_desc' %}selected{% endif %}>
-                        Rok wydania (najnowsze)
-                    </option>
+                    <option value="date_desc" {% if current_sort == 'date_desc' %}selected{% endif %}>Najnowsze</option>
+                    <option value="title_asc" {% if current_sort == 'title_asc' %}selected{% endif %}>Alfabetycznie (A-Z)</option>
+                    <option value="year_desc" {% if current_sort == 'year_desc' %}selected{% endif %}>Rok wydania</option>
                 </select>
             </div>
+            
             <div class="filter-field">
                 <label for="author">Autor:</label>
-                <input type="text" name="author" id="author" value="{{ filters.author }}">
+                <input type="text" name="author" id="author" value="{{ filters.author }}" placeholder="Wpisz autora...">
             </div>
+            
             <div class="filter-field">
                 <label for="publication_year">Rok:</label>
-                <input type="number" name="publication_year" id="publication_year" value="{{ filters.publication_year }}">
+                <input type="number" name="publication_year" id="publication_year" value="{{ filters.publication_year }}" placeholder="np. 2020">
             </div>
+            
             <div class="filter-field">
                 <label for="genre">Gatunek:</label>
                 <select name="genre" id="genre">
@@ -57,49 +57,58 @@
                     {% endfor %}
                 </select>
             </div>
+            
             <div class="filter-actions">
                 <button type="submit" class="btn">Filtruj</button>
                 <a href="{% url 'user_books' %}" class="btn-clear-filters">Wyczyść</a>
             </div>
         </form>
-        <hr>
 
         {% if user_books %}
             {% for book in user_books %}
-                <div style="border: 1px solid #ddd; padding: 15px; margin: 10px 0; text-align: left; overflow: hidden;">
+                <div class="book-card">
                     {% if book.cover_image %}
-                        <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" width="100" style="float: left; margin-right: 15px;">
+                        <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="book-cover-img">
+                    {% else %}
+                        <div class="book-cover-img" style="background: #f0f0f0;"></div>
                     {% endif %}
                     
-                    <a href="{% url 'delete_book' book.id %}" onclick="return confirm('Czy na pewno chcesz usunąć: {{ book.title }}?')" style="float: right; color: red; text-decoration: none; font-weight: bold;">
-                       [X] usuń
-                    </a>
-                    
-                    <h3>{{ book.title }}</h3>
-                    <p><strong>Autor:</strong> {{ book.author }}</p>
-                    <p><strong>Gatunek:</strong> {{ book.get_genre_display }}</p>
-                    <p><strong>Rok wydania:</strong> {{ book.publication_year }}</p>
-                    {% if book.pages %}
-                        <p><strong>Strony:</strong> {{ book.pages }}</p>
-                    {% endif %}
-                    {% if book.description %}
-                        <p><strong>Opis:</strong> {{ book.description|truncatewords:30 }}</p>
-                    {% endif %}
-                    <p><small>Dodano: {{ book.created_at|date:"d.m.Y H:i" }}</small></p>
-                    
-                    <div style="clear: both;"></div>
+                    <div class="book-info">
+                        <div style="display: flex; justify-content: space-between;">
+                            <h3>{{ book.title }}</h3>
+                            <a href="{% url 'delete_book' book.id %}" 
+                                onclick="return confirm('Czy na pewno chcesz usunąć: {{ book.title }}?')" 
+                                class="btn-delete-book">
+                                Usuń
+                            </a>
+                        </div>
+
+                        <p><strong>Autor:</strong> {{ book.author }}</p>
+                        <p><strong>Gatunek:</strong> {{ book.get_genre_display }}</p>
+                        <p><strong>Rok:</strong> {{ book.publication_year }}</p>
+                        
+                        {% if book.pages %}
+                            <p><strong>Strony:</strong> {{ book.pages }}</p>
+                        {% endif %}
+                        
+                        {% if book.description %}
+                            <p style="margin-top: 0.5rem; font-style: italic; color: #555;">
+                                {{ book.description|truncatewords:100 }}
+                            </p>
+                        {% endif %}
+                        
+                        <p class="book-meta">Dodano: {{ book.created_at|date:"d.m.Y H:i" }}</p>
+                    </div>
                 </div>
             {% endfor %}
         {% else %}
             <div style="padding: 40px; text-align: center;">
                 {% if filters.author or filters.publication_year or filters.genre %}
-                    <h3>Brak książek pasujących do wybranych filtrów.</h3>
-                    <p>Spróbuj zmienić kryteria wyszukiwania lub wyczyść filtry.</p>
-                    <a href="{% url 'user_books' %}">Wyczyść filtry</a>
+                    <h3>Brak wyników wyszukiwania.</h3>
+                    <p>Spróbuj zmienić filtry.</p>
                 {% else %}
-                    <h3>Nie masz jeszcze żadnych książek!</h3>
-                    <p>Dodaj swoją pierwszą książkę, aby rozpocząć budowanie swojej biblioteczki.</p>
-                    <a href="{% url 'add_book' %}">Dodaj pierwszą książkę</a>
+                    <h3>Twoja biblioteka jest pusta!</h3>
+                    <a href="{% url 'add_book' %}" class="btn btn-add-book" style="display: inline-block; margin-top: 1rem;">Dodaj pierwszą książkę</a>
                 {% endif %}
             </div>
         {% endif %}

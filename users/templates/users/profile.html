@@ -3,59 +3,72 @@
 {% block title %}Mój Profil - Bookmatch{% endblock %}
 
 {% block content %}
-<div class="content-container">
-    <h1>Witaj, {{ user.username }}!</h1>
-    <p>To jest Twój profil. Możesz tu przeglądać i edytować swoje informacje.</p>
-
-    <hr>
+<div class="content-container container-wide">
     
-    <h2>Twoje dane:</h2>
-    <p><strong>E-mail:</strong> {{ user.email }}</p>
-    <p><strong>Imię:</strong> {{ user.first_name|default:"Nie podano" }}</p>
-    <p><strong>Nazwisko:</strong> {{ user.last_name|default:"Nie podano" }}</p>
-    <p><strong>Nazwa użytkownika:</strong> {{ user.username }}</p>
-
-    <br>
-    
-    <h2>Zaaktualizuj swój opis:</h2> 
-    <form method="post" class="auth-form profile-form-narrow">
-        {% csrf_token %}
+    <div class="profile-layout">
         
-        <p>
-            {{ form.bio }} 
-        </p>
-
-        <button type="submit" class="btn profile-submit-btn">Zaaktualizuj opis</button>
-    </form>
-
-    <hr>
-    <div class="profile-links">
-        <a href="{% url 'add_book' %}" class="btn btn-add-book">Dodaj nową książkę</a>
-        <a href="{% url 'user_books' %}" class="btn btn-user-books">Moje książki</a>
-    </div>
-    <hr style="margin-top: 2rem; margin-bottom: 2rem;">
-    <div class="recent-books-section">
-        <h2>Ostatnio dodane książki</h2>  
-        {% if recent_books %}
-            {% for book in recent_books %}
-                <div style="border: 1px solid #ddd; padding: 15px; margin: 10px 0; text-align: left; overflow: hidden;">
-                    {% if book.cover_image %}
-                        <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" width="80" style="float: left; margin-right: 15px;">
-                    {% endif %}
-                    <h3>{{ book.title }}</h3>
-                    <p><strong>Autor:</strong> {{ book.author }}</p>
-                    <p><strong>Gatunek:</strong> {{ book.get_genre_display }}</p>
-                    <p><strong>Rok wydania:</strong> {{ book.publication_year }}</p>
-                    <p><small>Dodano: {{ book.created_at|date:"d.m.Y H:i" }}</small></p>
-                    <div style="clear: both;"></div>
-                </div>
-            {% endfor %}
-        {% else %}
-            <div style="padding: 20px; text-align: center;">
-                <p>Nie masz jeszcze żadnych książek!</p>
-                <a href="{% url 'add_book' %}">Dodaj pierwszą książkę</a>
+        <div class="profile-left">
+            <h1>Witaj, {{ user.username }}!</h1>
+            <p>To jest Twój profil. Możesz tu przeglądać i edytować swoje informacje.</p>
+            
+            <div class="profile-data-box">
+                <h3>Twoje dane:</h3>
+                <p><strong>E-mail:</strong> {{ user.email }}</p>
+                <p><strong>Imię:</strong> {{ user.first_name|default:"-" }}</p>
+                <p><strong>Nazwisko:</strong> {{ user.last_name|default:"-" }}</p>
+                <p><strong>Nazwa użytkownika:</strong> {{ user.username }}</p>
             </div>
-        {% endif %}
-    </div>
-</div>
+
+            <div class="profile-bio-section">
+                <h3>Zaaktualizuj swój opis:</h3> 
+                <form method="post" class="auth-form profile-form-narrow">
+                    {% csrf_token %}
+                    <p>
+                        {{ form.bio }} 
+                    </p>
+                    <button type="submit" class="btn profile-submit-btn">Zaaktualizuj opis</button>
+                </form>
+            </div>
+
+            <div class="profile-actions">
+                <a href="{% url 'add_book' %}" class="btn btn-add-book">Dodaj książkę</a>
+                <a href="{% url 'user_books' %}" class="btn btn-user-books">Moja biblioteka</a>
+            </div>
+        </div>
+
+        <div class="profile-right">
+            <h2 style="margin-bottom: 1.5rem;">Ostatnio dodane</h2> 
+            
+            {% if recent_books %}
+                <div class="recent-books-list">
+                    {% for book in recent_books %}
+                        <div class="mini-book-card">
+                            <div class="mini-book-cover">
+                                {% if book.cover_image %}
+                                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}">
+                                {% else %}
+                                    <span>Brak zdj</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="mini-book-info">
+                                <h4>{{ book.title }}</h4>
+                                <p class="mini-book-desc">
+                                    {% if book.description %}
+                                        {{ book.description }} {% else %}
+                                        Brak opisu. Autor: {{ book.author }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 2rem; color: #777;">
+                    <p>Brak ostatnio dodanych książek.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div> </div>
 {% endblock %}
