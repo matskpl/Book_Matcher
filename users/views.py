@@ -1,10 +1,12 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from .forms import RegisterForm, ProfileForm
-from .models import Profile
+from .models import Profile, BookSwipe
 from books.models import Book
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-
+from .models import Profile, BookSwipe
+import random
+from django.contrib import messages
 def register(request):
     if request.method == 'POST':
         form = RegisterForm(request.POST)
@@ -78,3 +80,37 @@ def user_books(request):
         'current_sort': sort_by
     }
     return render(request, 'users/user_books.html', context)
+@login_required
+def tinder(request):
+    swiped_book_ids = BookSwipe.objects.filter(user=request.user).values_list('book_id', flat=True)
+    potential_books = Book.objects.exclude(id__in=swiped_book_ids).exclude(added_by=request.user)
+    if not potential_books.exists():
+        context = {
+            'book': None,
+            'no_books': True
+        }
+        return render(request, 'users/tinder.html', context)
+    random_book = potential_books.order_by('?').first()
+    context = {
+        'book': random_book,
+        'no_books': False
+    }
+    return render(request, 'users/tinder.html', context)
+@login_required
+def swipe_book(request, book_id):
+    if request.method != 'POST':
+        return redirect('tinder')
+    book = get_object_or_404(Book, id=book_id)
+    swipe_type = request.POST.get('swipe_type')
+    existing_swipe = BookSwipe.objects.filter(user=request.user, book=book).first()
+    if existing_swipe:
+        return redirect('tinder')
+    BookSwipe.objects.create(
+        user=request.user,
+        book=book,
+        book_owner=book.added_by,
+        swipe_type=swipe_type
+    )
+    return redirect('tinder')
+
+    
