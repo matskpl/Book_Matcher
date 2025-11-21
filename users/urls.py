@@ -14,4 +14,6 @@ urlpatterns = [
         template_name='users/logout.html'
     ), name='logout'),
     path('my-books/', views.user_books, name='user_books'),
+    path('tinder/', views.tinder, name='tinder'),
+    path('swipe/<int:book_id>/', views.swipe_book, name='swipe_book'),
 ]

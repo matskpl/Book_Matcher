@@ -16,3 +16,15 @@ class Profile(models.Model):
 def create_user_profile(sender, instance, created, **kwargs):
     if created:
         Profile.objects.create(user=instance)
+class BookSwipe(models.Model):
+    SWIPE_CHOICES = [
+        ('like', 'Like'),
+        ('dislike', 'Dislike'),
+    ]
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='swipes')
+    book = models.ForeignKey('books.Book', on_delete=models.CASCADE)
+    book_owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='book_owner_swipes', null=True, blank=True)
+    swipe_type = models.CharField(max_length=10, choices=SWIPE_CHOICES)
+    swiped_at = models.DateTimeField(auto_now_add=True)
+    def __str__(self):
+        return f"{self.user.username} {self.swipe_type}d {self.book.title}"

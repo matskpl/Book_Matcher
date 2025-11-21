@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Tinder - Bookmatch{% endblock %}
+
+{% block content %}
+<div style="text-align: center;">
+    <h1>Odkryj Książki</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div>{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    {% if no_books %}
+        <h3>Brak książek do oceny</h3>
+        <p>Już oceniłeś wszystkie dostępne książki.</p>
+    {% else %}
+        <div style="margin: 20px 0;">
+            {% if book.cover_image %}
+                <div>
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" width="200">
+                </div>
+            {% endif %}
+            
+            <h2>{{ book.title }}</h2>
+            <p>Autor: {{ book.author }}</p>
+            <p>Gatunek: {{ book.get_genre_display }}</p>
+            <p>Rok wydania: {{ book.publication_year }}</p>
+            {% if book.pages %}
+                <p>Strony: {{ book.pages }}</p>
+            {% endif %}
+            {% if book.description %}
+                <p>Opis: {{ book.description }}</p>
+            {% endif %}
+            <p>Dodane przez: {{ book.added_by.username }}</p>
+        </div>
+
+        <div style="margin: 20px 0;">
+            <form method="post" action="{% url 'swipe_book' book.id %}" style="display: inline-block; margin: 0 10px;">
+                {% csrf_token %}
+                <input type="hidden" name="swipe_type" value="dislike">
+                <button type="submit">Nie lubię</button>
+            </form>
+            
+            <form method="post" action="{% url 'swipe_book' book.id %}" style="display: inline-block; margin: 0 10px;">
+                {% csrf_token %}
+                <input type="hidden" name="swipe_type" value="like">
+                <button type="submit">Lubię</button>
+            </form>
+        </div>
+
+        <div>
+            <a href="{% url 'tinder' %}">Pomiń</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
