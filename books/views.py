@@ -11,11 +11,20 @@ def add_book(request):
         if form.is_valid():
             book = form.save(commit=False)
             book.added_by = request.user
+            title = book.title.strip()
+            author = book.author.strip()
+            existing_book = Book.objects.filter(
+                title__iexact=title,
+                author__iexact=author,
+                added_by=request.user
+            ).first()
+            
+            if existing_book:
+                form.add_error(None, f'Już dodałeś książkę "{title}" autorstwa {author} do swojej biblioteki.')
+                return render(request, 'books/add_book.html', {'form': form})
             book.save()
-            messages.success(request, 'Książka została pomyślnie dodana!')
-            return redirect('user_books')
-        else:
-            messages.error(request, 'Sprawdź poprawność danych w formularzu.')
+            messages.success(request, f'Książka "{book.title}" została dodana!')
+            return redirect('profile')
     else:
         form = BookForm()
     return render(request, 'books/add_book.html', {'form': form})
@@ -24,7 +33,7 @@ def add_book(request):
 def user_books(request):
     user_books = Book.objects.filter(added_by=request.user)
     books_count = user_books.count()  
-    return render(request, 'users/user_books.html', {  # Zmień na users/
+    return render(request, 'users/user_books.html', {  
         'user_books': user_books,  
         'books_count': books_count
     })
