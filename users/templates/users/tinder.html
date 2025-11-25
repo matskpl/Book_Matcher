@@ -1,57 +1,156 @@
 {% extends "base.html" %}
 
-{% block title %}Tinder - Bookmatch{% endblock %}
+{% block title %}Odkryj - Bookmatch{% endblock %}
 
 {% block content %}
-<div style="text-align: center;">
-    <h1>Odkryj Książki</h1>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
 
+<div class="tinder-area">
+    
     {% if messages %}
-        {% for message in messages %}
-            <div>{{ message }}</div>
-        {% endfor %}
+        <div style="position: absolute; top: -60px; width: 100%; text-align: center; z-index: 100;">
+            {% for message in messages %}
+                <div class="alert alert-info" style="display: inline-block; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">{{ message }}</div>
+            {% endfor %}
+        </div>
     {% endif %}
+
     {% if no_books %}
-        <h3>Brak książek do oceny</h3>
-        <p>Już oceniłeś wszystkie dostępne książki.</p>
+        <div class="empty-message">
+            <h2 style="font-size: 3rem; margin-bottom: 1rem;">🎉</h2>
+            <h3>To już wszystko!</h3>
+            <p>Nie ma więcej książek do oceny w tym momencie.</p>
+            <br>
+            <a href="{% url 'all_matches' %}" class="btn btn-primary" style="width: auto; display: inline-block;">
+                Zobacz moje pary
+            </a>
+        </div>
     {% else %}
-        <div style="margin: 20px 0;">
-            {% if book.cover_image %}
-                <div>
-                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" width="200">
-                </div>
-            {% endif %}
+        
+        <div class="swipe-card" id="tinderCard">
+            <div class="stamp stamp-like">TAK</div>
+            <div class="stamp stamp-nope">NIE</div>
+
+            <div class="card-cover">
+                {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" draggable="false">
+                {% else %}
+                    <div style="color: #adb5bd; font-weight: bold; font-size: 1.2rem;">Brak okładki</div>
+                {% endif %}
+            </div>
             
-            <h2>{{ book.title }}</h2>
-            <p>Autor: {{ book.author }}</p>
-            <p>Gatunek: {{ book.get_genre_display }}</p>
-            <p>Rok wydania: {{ book.publication_year }}</p>
-            {% if book.pages %}
-                <p>Strony: {{ book.pages }}</p>
-            {% endif %}
-            {% if book.description %}
-                <p>Opis: {{ book.description }}</p>
-            {% endif %}
-            <p>Dodane przez: {{ book.added_by.username }}</p>
+            <div class="card-body">
+                <div>
+                    <div class="card-title">{{ book.title }}</div>
+                    <div class="card-author">{{ book.author }}</div>
+                </div>
+                
+                {% if book.description %}
+                    <div class="card-description">
+                        {{ book.description }}
+                    </div>
+                {% else %}
+                    <div class="card-description" style="visibility: hidden;">placeholder</div>
+                {% endif %}
+
+                <div>
+                    <div class="card-badges">
+                        <span class="badge-pill">{{ book.get_genre_display }}</span>
+                        
+                        <span class="badge-pill">{{ book.publication_year }}</span> 
+
+                        {% if book.pages %}
+                            <span class="badge-pill">{{ book.pages }} stron</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div style="font-size: 0.8rem; color: #aaa; margin-top: 10px;">
+                        Dodane przez: {{ book.added_by.username }}
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div style="margin: 20px 0;">
-            <form method="post" action="{% url 'swipe_book' book.id %}" style="display: inline-block; margin: 0 10px;">
+        <div class="controls">
+            <button class="control-btn btn-dislike" onclick="forceSwipe('left')">✕</button>
+            <button class="control-btn btn-like" onclick="forceSwipe('right')">💚</button>
+        </div>
+
+        <div style="display: none;">
+            <form id="form-dislike" method="post" action="{% url 'swipe_book' book.id %}">
                 {% csrf_token %}
                 <input type="hidden" name="swipe_type" value="dislike">
-                <button type="submit">Nie lubię</button>
             </form>
-            
-            <form method="post" action="{% url 'swipe_book' book.id %}" style="display: inline-block; margin: 0 10px;">
+            <form id="form-like" method="post" action="{% url 'swipe_book' book.id %}">
                 {% csrf_token %}
                 <input type="hidden" name="swipe_type" value="like">
-                <button type="submit">Lubię</button>
             </form>
         </div>
 
-        <div>
-            <a href="{% url 'tinder' %}">Pomiń</a>
-        </div>
     {% endif %}
 </div>
+
+{% if not no_books %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const card = document.getElementById('tinderCard');
+    const stampLike = document.querySelector('.stamp-like');
+    const stampNope = document.querySelector('.stamp-nope');
+    
+    if (!card) return;
+    if (typeof Hammer === 'undefined') {
+        console.error("Hammer.js error."); return;
+    }
+
+    const hammertime = new Hammer(card);
+    hammertime.get('pan').set({ direction: Hammer.DIRECTION_ALL });
+
+    hammertime.on('pan', function(event) {
+        card.classList.remove('is-animating');
+        const xPos = event.deltaX;
+        const yPos = event.deltaY;
+        const rotate = xPos * 0.05;
+        card.style.transform = `translate(calc(-50% + ${xPos}px), calc(-50% + ${yPos}px)) rotate(${rotate}deg)`;
+
+        if (xPos > 0) {
+            stampLike.style.opacity = Math.min(xPos / 100, 1);
+            stampNope.style.opacity = 0;
+        } else {
+            stampNope.style.opacity = Math.min(Math.abs(xPos) / 100, 1);
+            stampLike.style.opacity = 0;
+        }
+    });
+
+    hammertime.on('panend', function(event) {
+        card.classList.add('is-animating');
+        const keep = Math.abs(event.deltaX) < 100;
+        if (keep) {
+            card.style.transform = 'translate(-50%, -50%)';
+            stampLike.style.opacity = 0;
+            stampNope.style.opacity = 0;
+        } else {
+            const endX = event.deltaX > 0 ? 1000 : -1000;
+            card.style.transform = `translate(calc(-50% + ${endX}px), -50%) rotate(${event.deltaX > 0 ? 45 : -45}deg)`;
+            setTimeout(() => {
+                if (event.deltaX > 0) document.getElementById('form-like').submit();
+                else document.getElementById('form-dislike').submit();
+            }, 300);
+        }
+    });
+});
+
+function forceSwipe(direction) {
+    const card = document.getElementById('tinderCard');
+    card.classList.add('is-animating');
+    if (direction === 'right') {
+        card.style.transform = 'translate(1000px, -50%) rotate(45deg)';
+        setTimeout(() => document.getElementById('form-like').submit(), 300);
+    } else {
+        card.style.transform = 'translate(-1000px, -50%) rotate(-45deg)';
+        setTimeout(() => document.getElementById('form-dislike').submit(), 300);
+    }
+}
+</script>
+{% endif %}
+
 {% endblock %}

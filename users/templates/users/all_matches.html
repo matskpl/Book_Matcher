@@ -3,39 +3,89 @@
 {% block title %}Wszystkie Matche - Bookmatch{% endblock %}
 
 {% block content %}
-<div style="text-align: center;">
-    <h1>Wszystkie Moje Matche</h1>
-
-    <a href="{% url 'profile' %}">← Powrót do profilu</a>
-
-    <p>Znaleziono {{ total_matches }} matchy</p>
+<div class="content-container container-wide">
+    
+    <div class="matches-header-centered">
+        <h1 style="margin-bottom: 5px;">Twoje Pary</h1>
+        
+        <div class="matches-count-badge">
+            {{ total_matches }} par(y)
+        </div>
+    </div>
 
     {% if matches %}
         {% for match in matches %}
-            <div style="margin: 20px 0;">
-                <h2><a href="{% url 'user_profile' match.user.id %}">{{ match.user.username }}</a></h2>
-                <p>Łącznie: {{ match.total_books }} książek</p>
+            <div class="match-entry-card">
                 
-                <h3>Książki {{ match.user.username }}, które polubiłeś:</h3>
-                {% for book in match.books_i_liked %}
-                    <p>{{ book.title }} - {{ book.author }}</p>
-                {% endfor %}
-                
-                <h3>Twoje książki, które polubił {{ match.user.username }}:</h3>
-                {% for book in match.books_they_liked %}
-                    <p>{{ book.title }} - {{ book.author }}</p>
-                {% endfor %}
-                <hr>
+                <div class="match-user-header">
+                    <div class="match-user-info">
+                        <a href="{% url 'user_profile' match.user.id %}" class="match-username">
+                            @{{ match.user.username }}
+                        </a>
+                        <div style="font-size: 0.9rem; color: #777; margin-top: 4px;">
+                            Wspólne zainteresowanie: {{ match.total_books }} książek
+                        </div>
+                    </div>
+
+                    <a href="{% url 'user_profile' match.user.id %}" class="btn btn-primary btn-match-profile">
+                        Zobacz profil
+                    </a>
+                </div>
+
+                <div class="match-exchange-container">
+                    
+                    <div class="match-column">
+                        <h3>POLUBIŁEŚ U NIEJ/NIEGO:</h3>
+                        {% for book in match.books_i_liked %}
+                            <div class="match-book-item">
+                                {% if book.cover_image %}
+                                    <img src="{{ book.cover_image.url }}" alt="Okładka">
+                                {% else %}
+                                    <div style="width: 40px; height: 60px; background: #eee; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #999;">Brak</div>
+                                {% endif %}
+                                
+                                <div class="match-book-info">
+                                    <div class="match-book-title">{{ book.title }}</div>
+                                    <div class="match-book-author">{{ book.author }}</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="match-column">
+                        <h3>POLUBIŁ(A) U CIEBIE:</h3>
+                        {% for book in match.books_they_liked %}
+                            <div class="match-book-item">
+                                {% if book.cover_image %}
+                                    <img src="{{ book.cover_image.url }}" alt="Okładka">
+                                {% else %}
+                                    <div style="width: 40px; height: 60px; background: #eee; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #999;">Brak</div>
+                                {% endif %}
+                                
+                                <div class="match-book-info">
+                                    <div class="match-book-title">{{ book.title }}</div>
+                                    <div class="match-book-author">{{ book.author }}</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                </div>
             </div>
         {% endfor %}
+
     {% else %}
-        <div>
-            <p>Brak matchy</p>
-            <div>
-                <a href="{% url 'home' %}">Odkryj książki</a> | 
-                <a href="{% url 'add_book' %}">Dodaj książkę</a>
+        <div style="text-align: center; padding: 4rem 1rem;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">💔</div>
+            <h3 style="margin-bottom: 10px;">Brak par... na razie!</h3>
+            <p style="color: #666; margin-bottom: 30px;">
+                Musisz polubić czyjeś książki, a ta osoba musi polubić Twoje.
+            </p>
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <a href="{% url 'home' %}" class="btn btn-primary" style="width: auto;">Odkryj książki</a>
             </div>
         </div>
     {% endif %}
+
 </div>
 {% endblock %}
