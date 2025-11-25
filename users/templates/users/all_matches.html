@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Wszystkie Matche - Bookmatch{% endblock %}
+
+{% block content %}
+<div style="text-align: center;">
+    <h1>Wszystkie Moje Matche</h1>
+
+    <a href="{% url 'profile' %}">← Powrót do profilu</a>
+
+    <p>Znaleziono {{ total_matches }} matchy</p>
+
+    {% if matches %}
+        {% for match in matches %}
+            <div style="margin: 20px 0;">
+                <h2><a href="{% url 'user_profile' match.user.id %}">{{ match.user.username }}</a></h2>
+                <p>Łącznie: {{ match.total_books }} książek</p>
+                
+                <h3>Książki {{ match.user.username }}, które polubiłeś:</h3>
+                {% for book in match.books_i_liked %}
+                    <p>{{ book.title }} - {{ book.author }}</p>
+                {% endfor %}
+                
+                <h3>Twoje książki, które polubił {{ match.user.username }}:</h3>
+                {% for book in match.books_they_liked %}
+                    <p>{{ book.title }} - {{ book.author }}</p>
+                {% endfor %}
+                <hr>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div>
+            <p>Brak matchy</p>
+            <div>
+                <a href="{% url 'home' %}">Odkryj książki</a> | 
+                <a href="{% url 'add_book' %}">Dodaj książkę</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

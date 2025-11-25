@@ -17,5 +17,6 @@ urlpatterns = [
     path('tinder/', views.tinder, name='tinder'),
     path('swipe/<int:book_id>/', views.swipe_book, name='swipe_book'),
     path('match/<int:user_id>/', views.match_info, name='match'),
-
+    path('all-matches/', views.all_matches, name='all_matches'),
+    path('user/<int:user_id>/', views.user_profile, name='user_profile'),
 ]
