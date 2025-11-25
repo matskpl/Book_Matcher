@@ -179,3 +179,59 @@ def match_info(request, user_id):
             'other_liked': other_liked
         }
     )
+@login_required
+def all_matches(request):
+    users_i_liked = BookSwipe.objects.filter(
+        user=request.user, 
+        swipe_type='like'
+    ).values_list('book_owner', flat=True).distinct()
+    matches = []
+    for other_user_id in users_i_liked:
+        if BookSwipe.objects.filter(
+            user_id=other_user_id, 
+            book_owner=request.user, 
+            swipe_type='like'
+        ).exists():
+            other_user = User.objects.get(id=other_user_id)
+            books_i_liked = BookSwipe.objects.filter(
+                user=request.user,
+                book_owner=other_user,
+                swipe_type='like'
+            ).select_related('book')
+            
+            books_they_liked = BookSwipe.objects.filter(
+                user=other_user,
+                book_owner=request.user,
+                swipe_type='like'
+            ).select_related('book')
+            matches.append({
+                'user': other_user,
+                'books_i_liked': [swipe.book for swipe in books_i_liked],
+                'books_they_liked': [swipe.book for swipe in books_they_liked],
+                'total_books': books_i_liked.count() + books_they_liked.count()
+            })
+    context = {
+        'matches': matches,
+        'total_matches': len(matches)
+    }
+    return render(request, 'users/all_matches.html', context)
+@login_required
+def user_profile(request, user_id):
+    user = get_object_or_404(User, id=user_id)
+    if user == request.user:
+        return redirect('profile')
+    
+    try:
+        profile = Profile.objects.get(user=user)
+    except Profile.DoesNotExist:
+        profile = None
+    user_books = Book.objects.filter(added_by=user).order_by('-created_at')[:3]
+    is_match = _is_match(request.user, user)
+    context = {
+        'profile_user': user,
+        'profile': profile,
+        'user_books': user_books,
+        'books_count': user_books.count(),
+        'is_match': is_match
+    }
+    return render(request, 'users/user_profile.html', context)
