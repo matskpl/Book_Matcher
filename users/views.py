@@ -1,3 +1,4 @@
+from django.contrib.auth.models import User
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import RegisterForm, ProfileForm
 from .models import Profile, BookSwipe
@@ -7,21 +8,23 @@ from django.contrib.auth.decorators import login_required
 from .models import Profile, BookSwipe
 import random
 from django.contrib import messages
+
 def register(request):
     if request.method == 'POST':
         form = RegisterForm(request.POST)
-        
+
         if form.is_valid():
-            user = form.save()     
-            login(request, user)   
-            
-            return redirect('profile') 
-    
-    
+            user = form.save()
+            login(request, user)
+
+            return redirect('profile')
+
+
     else:
         form = RegisterForm()
-    
+
     return render(request, 'users/register.html', {'form': form})
+
 @login_required
 def profile(request):
     profile, created = Profile.objects.get_or_create(user=request.user)
@@ -38,6 +41,7 @@ def profile(request):
         'recent_books': recent_books
     }
     return render(request, 'users/profile.html', context)
+
 @login_required
 def user_books(request):
     user_books_query = Book.objects.filter(added_by=request.user)
@@ -46,16 +50,16 @@ def user_books(request):
     year_filter = request.GET.get('publication_year', '')
     genre_filter = request.GET.get('genre', '')
 
-    sort_by = request.GET.get('sort_by', 'date_desc') 
+    sort_by = request.GET.get('sort_by', 'date_desc')
 
     if author_filter:
         user_books_query = user_books_query.filter(author__icontains=author_filter)
-        
+
     if year_filter:
         try:
             user_books_query = user_books_query.filter(publication_year=int(year_filter))
         except (ValueError, TypeError):
-            pass 
+            pass
 
     if genre_filter:
         user_books_query = user_books_query.filter(genre=genre_filter)
@@ -76,10 +80,11 @@ def user_books(request):
         'user_books': user_books_query,
         'books_count': books_count,
         'genre_choices': Book.GENRE_CHOICES,
-        'filters': current_filters, 
+        'filters': current_filters,
         'current_sort': sort_by
     }
     return render(request, 'users/user_books.html', context)
+
 @login_required
 def tinder(request):
     swiped_book_ids = BookSwipe.objects.filter(user=request.user).values_list('book_id', flat=True)
@@ -96,6 +101,22 @@ def tinder(request):
         'no_books': False
     }
     return render(request, 'users/tinder.html', context)
+
+def _is_match(user_a, user_b):
+    liked_by_a = BookSwipe.objects.filter(
+        user=user_a,
+        swipe_type='like',
+        book_owner=user_b
+    ).exists()
+
+    liked_by_b = BookSwipe.objects.filter(
+        user=user_b,
+        swipe_type='like',
+        book_owner=user_a
+    ).exists()
+
+    return liked_by_a and liked_by_b
+
 @login_required
 def swipe_book(request, book_id):
     if request.method != 'POST':
@@ -105,12 +126,56 @@ def swipe_book(request, book_id):
     existing_swipe = BookSwipe.objects.filter(user=request.user, book=book).first()
     if existing_swipe:
         return redirect('tinder')
+
     BookSwipe.objects.create(
         user=request.user,
         book=book,
         book_owner=book.added_by,
         swipe_type=swipe_type
     )
+
+    if swipe_type == 'like':
+        user_a = request.user
+        user_b = book.added_by
+
+        if _is_match(user_a, user_b):
+            return redirect('match', user_b.id)
+
     return redirect('tinder')
 
-    
+def _get_matching_books(user_a, user_b):
+    a_liked = BookSwipe.objects.filter(
+        user=user_a,
+        swipe_type='like',
+        book_owner=user_b
+    ).values_list('book', flat=True)
+
+    b_liked = BookSwipe.objects.filter(
+        user=user_b,
+        swipe_type='like',
+        book_owner=user_a
+    ).values_list('book', flat=True)
+
+    return (
+        Book.objects.filter(id__in=a_liked),
+        Book.objects.filter(id__in=b_liked)
+    )
+
+@login_required
+def match_info(request, user_id):
+    other = get_object_or_404(User, id=user_id)
+
+    if not _is_match(request.user, other):
+        return redirect('tinder')
+
+    you_liked, other_liked = _get_matching_books(request.user, other)
+
+    return render(
+        request,
+        'users/match_info.html',
+        {
+            'other': other,
+            'you_liked': you_liked,
+            'other_liked': other_liked
+        }
+    )
