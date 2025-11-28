@@ -1,14 +1,15 @@
 from django.contrib.auth.models import User
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import RegisterForm, ProfileForm
-from .models import Profile, BookSwipe
+from django.db.models import Q
+from .models import Profile, BookSwipe, ChatMessage
 from books.models import Book
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from .models import Profile, BookSwipe
 import random
 from django.contrib import messages
-
+from django.http import JsonResponse
+import json
 def register(request):
     if request.method == 'POST':
         form = RegisterForm(request.POST)
@@ -220,7 +221,7 @@ def user_profile(request, user_id):
     user = get_object_or_404(User, id=user_id)
     if user == request.user:
         return redirect('profile')
-    
+
     try:
         profile = Profile.objects.get(user=user)
     except Profile.DoesNotExist:
@@ -235,3 +236,64 @@ def user_profile(request, user_id):
         'is_match': is_match
     }
     return render(request, 'users/user_profile.html', context)
+@login_required
+def chat_view(request, user_id):
+    other_user = get_object_or_404(User, id=user_id)
+    if not _is_match(request.user, other_user):
+        return redirect('all_matches')
+    chat_messages = ChatMessage.objects.filter(
+        (Q(sender=request.user) & Q(receiver=other_user)) |
+        (Q(sender=other_user) & Q(receiver=request.user))
+    ).order_by('timestamp')
+    context = {
+        'other_user': other_user,
+        'chat_messages': chat_messages,
+    }
+    return render(request, 'users/chat.html', context)
+@login_required
+def send_message_ajax(request, user_id):
+    if request.method == 'POST':
+        other_user = get_object_or_404(User, id=user_id)
+        if not _is_match(request.user, other_user):
+            return JsonResponse({'error': 'Nie jesteście matchami'}, status=403)
+        message_text = request.POST.get('message', '').strip()
+        if message_text:
+            message = ChatMessage.objects.create(
+                sender=request.user,
+                receiver=other_user,
+                message=message_text
+            )
+            return JsonResponse({
+                'success': True,
+                'message': {
+                    'id': message.id,
+                    'sender': message.sender.username,
+                    'message': message.message,
+                    'timestamp': message.timestamp.strftime('%d.%m %H:%M'),
+                    'is_own': True
+                }
+            })
+        else:
+            return JsonResponse({'error': 'Wiadomość nie może być pusta'}, status=400)
+    return JsonResponse({'error': 'Nieprawidłowa metoda'}, status=405)
+@login_required
+def get_messages_ajax(request, user_id):
+    other_user = get_object_or_404(User, id=user_id)
+    if not _is_match(request.user, other_user):
+        return JsonResponse({'error': 'Nie jesteście matchami'}, status=403)
+    last_message_id = request.GET.get('last_message_id', 0)
+    new_messages = ChatMessage.objects.filter(
+        (Q(sender=request.user) & Q(receiver=other_user)) |
+        (Q(sender=other_user) & Q(receiver=request.user)),
+        id__gt=last_message_id
+    ).order_by('timestamp')
+    messages_data = []
+    for message in new_messages:
+        messages_data.append({
+            'id': message.id,
+            'sender': message.sender.username,
+            'message': message.message,
+            'timestamp': message.timestamp.strftime('%d.%m %H:%M'),
+            'is_own': message.sender == request.user
+        })
+    return JsonResponse({'messages': messages_data})
