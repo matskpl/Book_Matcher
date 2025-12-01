@@ -3,131 +3,165 @@
 {% block title %}Czat z {{ other_user.username }} - Bookmatch{% endblock %}
 
 {% block content %}
-<div style="text-align: center;">
-    <h1>Czat z {{ other_user.username }}</h1>
+    <div style="text-align: center;">
+        <h1>Czat z {{ other_user.username }}</h1>
 
-    <div style="margin: 20px 0;">
-        <a href="{% url 'match' other_user.id %}">← Powrót do matcha</a> | 
-        <a href="{% url 'user_profile' other_user.id %}">👤 Zobacz profil</a>
+        <div style="margin: 20px 0;">
+            <a href="{% url 'match' other_user.id %}">← Powrót do matcha</a> |
+            <a href="{% url 'user_profile' other_user.id %}">👤 Zobacz profil</a>
+            {% if friend_status == "none" %}
+                <a href="#" onclick="document.getElementById('add-friend-form').submit(); return false;">
+                    ➕ Dodaj znajomego
+                </a>
+                <form id="add-friend-form" method="post" action="{% url 'add_friend' other_user.id %}"
+                      style="display:none;">
+                    {% csrf_token %}
+                </form>
+
+            {% elif friend_status == "sent" %}
+                <span style="opacity: 0.6;">✔ Wysłano</span>
+
+            {% elif friend_status == "received" %}
+                <a href="#" onclick="document.getElementById('accept-friend-form').submit(); return false;">
+                    ✔ Akceptuj zaproszenie
+                </a>
+                <form id="accept-friend-form" method="post" action="{% url 'accept_friend' friend_request_id %}"
+                      style="display:none;">
+                    {% csrf_token %}
+                </form>
+
+            {% elif friend_status == "friends" %}
+                <span style="opacity: 0.7;">✓ Znajomi</span>
+            {% endif %}
+        </div>
+
+        <div id="chat-container"
+             style="max-width: 600px; margin: 0 auto; border: 1px solid #ddd; padding: 20px; height: 400px; overflow-y: scroll;">
+            {% for message in chat_messages %}
+                <div class="message" data-message-id="{{ message.id }}"
+                     style="margin: 10px 0; padding: 10px; {% if message.sender == request.user %}background-color: #e7f3ff; text-align: right;{% else %}background-color: #f0f0f0; text-align: left;{% endif %}">
+                    <strong>
+                        {% if message.sender == request.user %}
+                            Ty:
+                        {% else %}
+                            {{ message.sender.username }}:
+                        {% endif %}
+                    </strong>
+                    {{ message.message }}
+                    <br><small>{{ message.timestamp|date:"d.m H:i" }}</small>
+                </div>
+            {% empty %}
+                <p id="no-messages">Brak wiadomości. Rozpocznij rozmowę!</p>
+            {% endfor %}
+        </div>
+
+        <div style="max-width: 600px; margin: 20px auto;">
+            <form id="chat-form" method="post">
+                {% csrf_token %}
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="message-input" name="message" placeholder="Napisz wiadomość..."
+                           style="flex: 1; padding: 8px;">
+                    <button type="submit">Wyślij</button>
+                </div>
+            </form>
+        </div>
     </div>
 
-    <div id="chat-container" style="max-width: 600px; margin: 0 auto; border: 1px solid #ddd; padding: 20px; height: 400px; overflow-y: scroll;">
-        {% for message in chat_messages %}
-            <div class="message" data-message-id="{{ message.id }}" style="margin: 10px 0; padding: 10px; {% if message.sender == request.user %}background-color: #e7f3ff; text-align: right;{% else %}background-color: #f0f0f0; text-align: left;{% endif %}">
-                <strong>
-                    {% if message.sender == request.user %}
-                        Ty:
-                    {% else %}
-                        {{ message.sender.username }}:
-                    {% endif %}
-                </strong>
-                {{ message.message }}
-                <br><small>{{ message.timestamp|date:"d.m H:i" }}</small>
-            </div>
-        {% empty %}
-            <p id="no-messages">Brak wiadomości. Rozpocznij rozmowę!</p>
-        {% endfor %}
-    </div>
-
-    <div style="max-width: 600px; margin: 20px auto;">
-        <form id="chat-form" method="post">
-            {% csrf_token %}
-            <div style="display: flex; gap: 10px;">
-                <input type="text" id="message-input" name="message" placeholder="Napisz wiadomość..." style="flex: 1; padding: 8px;">
-                <button type="submit">Wyślij</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const chatContainer = document.getElementById('chat-container');
-    const chatForm = document.getElementById('chat-form');
-    const messageInput = document.getElementById('message-input');
-    const noMessages = document.getElementById('no-messages');
-    const userId = {{ other_user.id }};
-    let lastMessageId = 0;
-    const messages = document.querySelectorAll('.message');
-    if (messages.length > 0) {
-        lastMessageId = parseInt(messages[messages.length - 1].dataset.messageId);
-        if (noMessages) noMessages.style.display = 'none';
-    }
-    function scrollToBottom() {
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-    }
-    scrollToBottom();
-    function messageExists(messageId) {
-        return document.querySelector(`[data-message-id="${messageId}"]`) !== null;
-    }
-    chatForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const message = messageInput.value.trim();
-        if (!message) return;
-        
-        const formData = new FormData();
-        formData.append('message', message);
-        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
-        
-        fetch(`/accounts/chat/${userId}/send/`, {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                messageInput.value = '';
-            } else {
-                alert('Błąd: ' + data.error);
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const chatContainer = document.getElementById('chat-container');
+            const chatForm = document.getElementById('chat-form');
+            const messageInput = document.getElementById('message-input');
+            const noMessages = document.getElementById('no-messages');
+            const userId = {{ other_user.id }};
+            let lastMessageId = 0;
+            const messages = document.querySelectorAll('.message');
+            if (messages.length > 0) {
+                lastMessageId = parseInt(messages[messages.length - 1].dataset.messageId);
+                if (noMessages) noMessages.style.display = 'none';
             }
-        })
-        .catch(error => {
-            console.error('Błąd:', error);
-        });
-    });
-    function addMessageToChat(message) {
-        if (messageExists(message.id)) {
-            return;
-        }
-        
-        if (noMessages) noMessages.style.display = 'none';
-        
-        const messageDiv = document.createElement('div');
-        messageDiv.className = 'message';
-        messageDiv.dataset.messageId = message.id;
-        messageDiv.style.cssText = `margin: 10px 0; padding: 10px; ${
-            message.is_own 
-                ? 'background-color: #e7f3ff; text-align: right;' 
-                : 'background-color: #f0f0f0; text-align: left;'
-        }`;
-        
-        messageDiv.innerHTML = `
+
+            function scrollToBottom() {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+
+            scrollToBottom();
+
+            function messageExists(messageId) {
+                return document.querySelector(`[data-message-id="${messageId}"]`) !== null;
+            }
+
+            chatForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                const message = messageInput.value.trim();
+                if (!message) return;
+
+                const formData = new FormData();
+                formData.append('message', message);
+                formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+
+                fetch(`/accounts/chat/${userId}/send/`, {
+                    method: 'POST',
+                    body: formData
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            messageInput.value = '';
+                        } else {
+                            alert('Błąd: ' + data.error);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Błąd:', error);
+                    });
+            });
+
+            function addMessageToChat(message) {
+                if (messageExists(message.id)) {
+                    return;
+                }
+
+                if (noMessages) noMessages.style.display = 'none';
+
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message';
+                messageDiv.dataset.messageId = message.id;
+                messageDiv.style.cssText = `margin: 10px 0; padding: 10px; ${
+                    message.is_own
+                        ? 'background-color: #e7f3ff; text-align: right;'
+                        : 'background-color: #f0f0f0; text-align: left;'
+                }`;
+
+                messageDiv.innerHTML = `
             <strong>${message.is_own ? 'Ty:' : message.sender + ':'}</strong>
             ${message.message}
             <br><small>${message.timestamp}</small>
         `;
-        
-        chatContainer.appendChild(messageDiv);
-        scrollToBottom();
-    }
-    function checkForNewMessages() {
-        fetch(`/accounts/chat/${userId}/messages/?last_message_id=${lastMessageId}`)
-        .then(response => response.json())
-        .then(data => {
-            if (data.messages && data.messages.length > 0) {
-                data.messages.forEach(message => {
-                    addMessageToChat(message);
-                    lastMessageId = Math.max(lastMessageId, message.id);
-                });
+
+                chatContainer.appendChild(messageDiv);
+                scrollToBottom();
             }
-        })
-        .catch(error => {
-            console.error('Błąd przy pobieraniu wiadomości:', error);
+
+            function checkForNewMessages() {
+                fetch(`/accounts/chat/${userId}/messages/?last_message_id=${lastMessageId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.messages && data.messages.length > 0) {
+                            data.messages.forEach(message => {
+                                addMessageToChat(message);
+                                lastMessageId = Math.max(lastMessageId, message.id);
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Błąd przy pobieraniu wiadomości:', error);
+                    });
+            }
+
+            setInterval(checkForNewMessages, 1000);
         });
-    }
-    setInterval(checkForNewMessages, 1000);
-});
-</script>
+    </script>
 
 {% endblock %}

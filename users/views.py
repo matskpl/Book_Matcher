@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import RegisterForm, ProfileForm
 from django.db.models import Q
-from .models import Profile, BookSwipe, ChatMessage
+from .models import Profile, BookSwipe, ChatMessage, Friendship, get_friendship_status
 from books.models import Book
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -171,51 +171,95 @@ def match_info(request, user_id):
 
     you_liked, other_liked = _get_matching_books(request.user, other)
 
+    friend_status, friend_request_id = get_friend_data(request.user, other)
+
     return render(
         request,
         'users/match_info.html',
         {
             'other': other,
             'you_liked': you_liked,
-            'other_liked': other_liked
+            'other_liked': other_liked,
+            'friend_status': friend_status,
+            'friend_request_id': friend_request_id
         }
     )
-@login_required
+
+def get_friend_data(request_user, other_user):
+    status = get_friendship_status(request_user, other_user)
+
+    if status == "received":
+        fr = Friendship.objects.filter(
+            from_user=other_user,
+            to_user=request_user
+        ).first()
+        req_id = fr.id
+    else:
+        req_id = None
+
+    return status, req_id
+
 def all_matches(request):
     users_i_liked = BookSwipe.objects.filter(
-        user=request.user, 
+        user=request.user,
         swipe_type='like'
     ).values_list('book_owner', flat=True).distinct()
+
     matches = []
+
     for other_user_id in users_i_liked:
+
         if BookSwipe.objects.filter(
-            user_id=other_user_id, 
-            book_owner=request.user, 
-            swipe_type='like'
+                user_id=other_user_id,
+                book_owner=request.user,
+                swipe_type='like'
         ).exists():
+
             other_user = User.objects.get(id=other_user_id)
+
             books_i_liked = BookSwipe.objects.filter(
                 user=request.user,
                 book_owner=other_user,
                 swipe_type='like'
             ).select_related('book')
-            
+
             books_they_liked = BookSwipe.objects.filter(
                 user=other_user,
                 book_owner=request.user,
                 swipe_type='like'
             ).select_related('book')
-            matches.append({
+
+            # Build match dict
+            match = {
                 'user': other_user,
                 'books_i_liked': [swipe.book for swipe in books_i_liked],
                 'books_they_liked': [swipe.book for swipe in books_they_liked],
-                'total_books': books_i_liked.count() + books_they_liked.count()
-            })
+                'total_books': books_i_liked.count() + books_they_liked.count(),
+            }
+
+            status = get_friendship_status(request.user, other_user)
+            match['friend_status'] = status
+
+            if status == "received":
+                fr = Friendship.objects.filter(
+                    from_user=other_user,
+                    to_user=request.user
+                ).first()
+                match['friend_request_id'] = fr.id
+            else:
+                match['friend_request_id'] = None
+            # --- END ---
+
+            matches.append(match)
+
     context = {
         'matches': matches,
         'total_matches': len(matches)
     }
+
     return render(request, 'users/all_matches.html', context)
+
+
 @login_required
 def user_profile(request, user_id):
     user = get_object_or_404(User, id=user_id)
@@ -228,13 +272,18 @@ def user_profile(request, user_id):
         profile = None
     user_books = Book.objects.filter(added_by=user).order_by('-created_at')[:3]
     is_match = _is_match(request.user, user)
+    friend_status, friend_request_id = get_friend_data(request.user, user)
+
     context = {
         'profile_user': user,
         'profile': profile,
         'user_books': user_books,
         'books_count': user_books.count(),
-        'is_match': is_match
+        'is_match': is_match,
+        'friend_status': friend_status,
+        'friend_request_id': friend_request_id
     }
+
     return render(request, 'users/user_profile.html', context)
 @login_required
 def chat_view(request, user_id):
@@ -245,10 +294,15 @@ def chat_view(request, user_id):
         (Q(sender=request.user) & Q(receiver=other_user)) |
         (Q(sender=other_user) & Q(receiver=request.user))
     ).order_by('timestamp')
+    friend_status, friend_request_id = get_friend_data(request.user, other_user)
+
     context = {
         'other_user': other_user,
         'chat_messages': chat_messages,
+        'friend_status': friend_status,
+        'friend_request_id': friend_request_id
     }
+
     return render(request, 'users/chat.html', context)
 @login_required
 def send_message_ajax(request, user_id):
@@ -297,3 +351,22 @@ def get_messages_ajax(request, user_id):
             'is_own': message.sender == request.user
         })
     return JsonResponse({'messages': messages_data})
+
+@login_required
+def add_friend(request, user_id):
+    user_to = get_object_or_404(User, id=user_id)
+
+    if user_to != request.user:
+        Friendship.objects.get_or_create(
+            from_user=request.user,
+            to_user=user_to
+        )
+
+    return redirect(request.META.get('HTTP_REFERER', '/'))
+
+@login_required
+def accept_friend(request, request_id):
+    f_request = get_object_or_404(Friendship, id=request_id, to_user=request.user)
+    f_request.accepted = True
+    f_request.save()
+    return redirect(request.META.get('HTTP_REFERER', '/'))
