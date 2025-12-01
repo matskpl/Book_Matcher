@@ -3,74 +3,93 @@
 {% block title %}Profil {{ profile_user.username }} - Bookmatch{% endblock %}
 
 {% block content %}
-<div class="content-container container-wide">
-    
-    <div class="profile-layout">
-        
-        <div class="profile-left">
-            <h1>Profil {{ profile_user.username }}</h1>
-            {% if is_match %}
-                <p>To jest twój match!</p>
-            {% else %}
-                <p>Profil użytkownika {{ profile_user.username }}.</p>
-            {% endif %}
-            
-            <div class="profile-data-box">
-                <h3>Dane użytkownika:</h3>
-                <p><strong>Nazwa użytkownika:</strong> {{ profile_user.username }}</p>
-                <p><strong>Data dołączenia:</strong> {{ profile_user.date_joined|date:"d.m.Y" }}</p>
+    <div class="content-container container-wide">
+
+        <div class="profile-layout">
+
+            <div class="profile-left">
+                <h1>Profil {{ profile_user.username }}</h1>
+                {% if is_match %}
+                    <p>To jest twój match!</p>
+                {% else %}
+                    <p>Profil użytkownika {{ profile_user.username }}.</p>
+                {% endif %}
+
+                <div class="profile-data-box">
+                    <h3>Dane użytkownika:</h3>
+                    <p><strong>Nazwa użytkownika:</strong> {{ profile_user.username }}</p>
+                    <p><strong>Data dołączenia:</strong> {{ profile_user.date_joined|date:"d.m.Y" }}</p>
+                </div>
+
+                <div class="profile-bio-section">
+                    <h3>Opis użytkownika:</h3>
+                    {% if profile and profile.bio %}
+                        <p>{{ profile.bio }}</p>
+                    {% else %}
+                        <p style="color: #777;">Użytkownik nie dodał jeszcze opisu.</p>
+                    {% endif %}
+                </div>
+
+                <div class="profile-actions">
+                    <a href="{% url 'chat' profile_user.id %}" class="btn btn-chat">Czat</a>
+                    <a href="{% url 'all_matches' %}" class="btn">← Powrót do matchy</a>
+                    {% if friend_status == "none" %}
+                        <form method="post" action="{% url 'add_friend' profile_user.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-secondary">Dodaj znajomego</button>
+                        </form>
+
+                    {% elif friend_status == "sent" %}
+                        <button class="btn btn-secondary" disabled>Wysłano</button>
+
+                    {% elif friend_status == "received" %}
+                        <form method="post" action="{% url 'accept_friend' friend_request_id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success">Akceptuj</button>
+                        </form>
+
+                    {% elif friend_status == "friends" %}
+                        <button class="btn btn-success" disabled>Znajomi</button>
+                    {% endif %}
+
+                </div>
             </div>
 
-            <div class="profile-bio-section">
-                <h3>Opis użytkownika:</h3> 
-                {% if profile and profile.bio %}
-                    <p>{{ profile.bio }}</p>
+            <div class="profile-right">
+                <h2 style="margin-bottom: 1.5rem;">Ostatnio dodane</h2>
+
+                {% if user_books %}
+                    <div class="recent-books-list">
+                        {% for book in user_books %}
+                            <div class="mini-book-card">
+                                <div class="mini-book-cover">
+                                    {% if book.cover_image %}
+                                        <img src="{{ book.cover_image.url }}" alt="{{ book.title }}">
+                                    {% else %}
+                                        <span>Brak zdj</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mini-book-info">
+                                    <h4>{{ book.title }}</h4>
+                                    <p class="mini-book-desc">
+                                        {% if book.description %}
+                                            {{ book.description }}
+                                        {% else %}
+                                            Brak opisu. Autor: {{ book.author }}
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
                 {% else %}
-                    <p style="color: #777;">Użytkownik nie dodał jeszcze opisu.</p>
+                    <div style="text-align: center; padding: 2rem; color: #777;">
+                        <p>Brak ostatnio dodanych książek.</p>
+                    </div>
                 {% endif %}
             </div>
 
-            <div class="profile-actions">
-                <a href="{% url 'chat' profile_user.id %}" class="btn btn-chat">Czat</a>
-                <a href="{% url 'all_matches' %}" class="btn">← Powrót do matchy</a>
-            </div>
         </div>
-
-        <div class="profile-right">
-            <h2 style="margin-bottom: 1.5rem;">Ostatnio dodane</h2> 
-            
-            {% if user_books %}
-                <div class="recent-books-list">
-                    {% for book in user_books %}
-                        <div class="mini-book-card">
-                            <div class="mini-book-cover">
-                                {% if book.cover_image %}
-                                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}">
-                                {% else %}
-                                    <span>Brak zdj</span>
-                                {% endif %}
-                            </div>
-
-                            <div class="mini-book-info">
-                                <h4>{{ book.title }}</h4>
-                                <p class="mini-book-desc">
-                                    {% if book.description %}
-                                        {{ book.description }}
-                                    {% else %}
-                                        Brak opisu. Autor: {{ book.author }}
-                                    {% endif %}
-                                </p>
-                            </div>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div style="text-align: center; padding: 2rem; color: #777;">
-                    <p>Brak ostatnio dodanych książek.</p>
-                </div>
-            {% endif %}
-        </div>
-
     </div>
-</div>
 {% endblock %}

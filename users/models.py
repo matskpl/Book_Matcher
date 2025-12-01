@@ -37,3 +37,25 @@ class ChatMessage(models.Model):
         ordering = ['timestamp']
     def __str__(self):
         return f"{self.sender.username} -> {self.receiver.username}: {self.message[:50]}"
+
+class Friendship(models.Model):
+    from_user = models.ForeignKey(User, related_name='friend_requests_sent', on_delete=models.CASCADE)
+    to_user = models.ForeignKey(User, related_name='friend_requests_received', on_delete=models.CASCADE)
+    accepted = models.BooleanField(default=False)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('from_user', 'to_user')
+
+def get_friendship_status(a, b):
+    sent = Friendship.objects.filter(from_user=a, to_user=b).first()
+    received = Friendship.objects.filter(from_user=b, to_user=a).first()
+
+    if (sent and sent.accepted) or (received and received.accepted):
+        return "friends"
+    if sent:
+        return "sent"
+    if received:
+        return "received"
+    return "none"
+

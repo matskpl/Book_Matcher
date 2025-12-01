@@ -3,53 +3,82 @@
 {% block title %}Match z {{ other.username }} - Bookmatch{% endblock %}
 
 {% block content %}
-<div style="text-align: center;">
-    <h1>Match z {{ other.username }}</h1>
+    <div style="text-align: center;">
+        <h1>Match z {{ other.username }}</h1>
 
-    <div style="margin: 20px 0;">
-        <a href="{% url 'all_matches' %}">← Powrót do matchy</a> | 
-        <a href="{% url 'chat' other.id %}">💬 Czat</a> | 
-        <a href="{% url 'user_profile' other.id %}">👤 Zobacz profil</a>
-    </div>
+        <div style="margin: 20px 0;">
 
-    <div style="max-width: 800px; margin: 0 auto;">
-        <div style="margin: 30px 0; padding: 20px; border: 1px solid #ddd;">
-            <h2>Książki {{ other.username }}, które polubiłeś:</h2>
-            {% if you_liked %}
-                {% for book in you_liked %}
-                    <div style="margin: 15px 0; padding: 10px; background-color: #f9f9f9; display: inline-block; width: 300px; text-align: left;">
-                        {% if book.cover_image %}
-                            <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" width="60" style="float: left; margin-right: 10px;">
-                        {% endif %}
-                        <h4 style="margin: 0;">{{ book.title }}</h4>
-                        <p style="margin: 5px 0;">{{ book.author }}</p>
-                        <p style="margin: 5px 0; font-size: 0.9em;">{{ book.get_genre_display }}</p>
-                        <div style="clear: both;"></div>
-                    </div>
-                {% endfor %}
-            {% else %}
-                <p>Brak polubionych książek.</p>
+            <a href="{% url 'all_matches' %}">← Powrót do matchy</a> |
+            <a href="{% url 'chat' other.id %}">💬 Czat</a> |
+            <a href="{% url 'user_profile' other.id %}">👤 Zobacz profil</a> |
+
+            {% if friend_status == "none" %}
+                <a href="#" onclick="document.getElementById('add-friend-form').submit(); return false;">
+                    ➕ Dodaj znajomego
+                </a>
+                <form id="add-friend-form" method="post" action="{% url 'add_friend' other.id %}" style="display:none;">
+                    {% csrf_token %}
+                </form>
+
+            {% elif friend_status == "sent" %}
+                <span>✔ Wysłano</span>
+
+            {% elif friend_status == "received" %}
+                <a href="#" onclick="document.getElementById('accept-friend-form').submit(); return false;">
+                    ✔ Akceptuj zaproszenie
+                </a>
+                <form id="accept-friend-form" method="post" action="{% url 'accept_friend' friend_request_id %}"
+                      style="display:none;">
+                    {% csrf_token %}
+                </form>
+
+            {% elif friend_status == "friends" %}
+                <span>✓ Znajomi</span>
             {% endif %}
+
         </div>
 
-        <div style="margin: 30px 0; padding: 20px; border: 1px solid #ddd;">
-            <h2>Twoje książki, które polubił {{ other.username }}:</h2>
-            {% if other_liked %}
-                {% for book in other_liked %}
-                    <div style="margin: 15px 0; padding: 10px; background-color: #f0fff0; display: inline-block; width: 300px; text-align: left;">
-                        {% if book.cover_image %}
-                            <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" width="60" style="float: left; margin-right: 10px;">
-                        {% endif %}
-                        <h4 style="margin: 0;">{{ book.title }}</h4>
-                        <p style="margin: 5px 0;">{{ book.author }}</p>
-                        <p style="margin: 5px 0; font-size: 0.9em;">{{ book.get_genre_display }}</p>
-                        <div style="clear: both;"></div>
-                    </div>
-                {% endfor %}
-            {% else %}
-                <p>Brak polubionych książek.</p>
-            {% endif %}
+
+        <div style="max-width: 800px; margin: 0 auto;">
+            <div style="margin: 30px 0; padding: 20px; border: 1px solid #ddd;">
+                <h2>Książki {{ other.username }}, które polubiłeś:</h2>
+                {% if you_liked %}
+                    {% for book in you_liked %}
+                        <div style="margin: 15px 0; padding: 10px; background-color: #f9f9f9; display: inline-block; width: 300px; text-align: left;">
+                            {% if book.cover_image %}
+                                <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" width="60"
+                                     style="float: left; margin-right: 10px;">
+                            {% endif %}
+                            <h4 style="margin: 0;">{{ book.title }}</h4>
+                            <p style="margin: 5px 0;">{{ book.author }}</p>
+                            <p style="margin: 5px 0; font-size: 0.9em;">{{ book.get_genre_display }}</p>
+                            <div style="clear: both;"></div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>Brak polubionych książek.</p>
+                {% endif %}
+            </div>
+
+            <div style="margin: 30px 0; padding: 20px; border: 1px solid #ddd;">
+                <h2>Twoje książki, które polubił {{ other.username }}:</h2>
+                {% if other_liked %}
+                    {% for book in other_liked %}
+                        <div style="margin: 15px 0; padding: 10px; background-color: #f0fff0; display: inline-block; width: 300px; text-align: left;">
+                            {% if book.cover_image %}
+                                <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" width="60"
+                                     style="float: left; margin-right: 10px;">
+                            {% endif %}
+                            <h4 style="margin: 0;">{{ book.title }}</h4>
+                            <p style="margin: 5px 0;">{{ book.author }}</p>
+                            <p style="margin: 5px 0; font-size: 0.9em;">{{ book.get_genre_display }}</p>
+                            <div style="clear: both;"></div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>Brak polubionych książek.</p>
+                {% endif %}
+            </div>
         </div>
     </div>
-</div>
 {% endblock %}
