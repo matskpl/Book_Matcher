@@ -19,4 +19,8 @@ urlpatterns = [
     path('match/<int:user_id>/', views.match_info, name='match'),
     path('all-matches/', views.all_matches, name='all_matches'),
     path('user/<int:user_id>/', views.user_profile, name='user_profile'),
+    path('chat/<int:user_id>/', views.chat_view, name='chat'),
+        path('chat/<int:user_id>/send/', views.send_message_ajax, name='send_message_ajax'),
+    path('chat/<int:user_id>/messages/', views.get_messages_ajax, name='get_messages_ajax'),
+    
 ]
