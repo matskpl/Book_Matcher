@@ -73,9 +73,31 @@ document.addEventListener('DOMContentLoaded', function() {
     const msgInput = document.getElementById('msg-input');
     const emptyState = document.getElementById('empty-state');
     const userId = {{ other_user.id }};
+    
+    let lastMessageId = 0;
+    const messages = document.querySelectorAll('.msg-row[data-id]');
+    if (messages.length > 0) {
+        lastMessageId = parseInt(messages[messages.length - 1].dataset.id);
+        if (emptyState) emptyState.style.display = 'none';
+    }
 
     function scrollToBottom() { if(chatBox) chatBox.scrollTop = chatBox.scrollHeight; }
     scrollToBottom();
+
+    function messageExists(messageId) {
+        return document.querySelector(`[data-id="${messageId}"]`) !== null;
+    }
+
+    function appendMessageFromServer(messageData) {
+        if (messageExists(messageData.id)) return;
+        if(emptyState) emptyState.style.display = 'none';
+        const row = document.createElement('div');
+        row.className = messageData.is_own ? 'msg-row msg-sent' : 'msg-row msg-received';
+        row.dataset.id = messageData.id;
+        row.innerHTML = `<div class="msg-bubble">${messageData.message}<span class="msg-time">${messageData.timestamp}</span></div>`;
+        chatBox.appendChild(row);
+        scrollToBottom();
+    }
 
     function appendMessage(text, isOwn) {
         if(emptyState) emptyState.style.display = 'none';
@@ -88,14 +110,25 @@ document.addEventListener('DOMContentLoaded', function() {
         scrollToBottom();
     }
 
+    function checkForNewMessages() {
+        fetch(`/accounts/chat/${userId}/messages/?last_message_id=${lastMessageId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.messages && data.messages.length > 0) {
+                data.messages.forEach(message => {
+                    appendMessageFromServer(message);
+                    lastMessageId = Math.max(lastMessageId, message.id);
+                });
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+
     chatForm.addEventListener('submit', function(e) {
         e.preventDefault();
         const text = msgInput.value.trim();
         if(!text) return;
-
-        appendMessage(text, true);
         msgInput.value = '';
-
         const formData = new FormData();
         formData.append('message', text);
         formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
@@ -105,6 +138,8 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(data => { if(!data.success) console.error('Błąd:', data.error); })
         .catch(err => console.error('Error:', err));
     });
+
+    setInterval(checkForNewMessages, 1000);
 });
 </script>
 
