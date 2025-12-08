@@ -52,6 +52,11 @@
                         <button class="btn btn-success" disabled>Znajomi</button>
                     {% endif %}
 
+                    <form method="post" action="" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="report_reason" id="report_reason_input" value="">
+                        <button type="button" class="btn btn-danger" onclick="openReportPrompt()">Zgłoś użytkownika</button>
+                    </form>
                 </div>
             </div>
 
@@ -92,4 +97,15 @@
 
         </div>
     </div>
+
+<script>
+function openReportPrompt(){
+    const reason = prompt('Podaj powód zgłoszenia :');
+    if(reason === null) {
+        return;
+    }
+    document.getElementById('report_reason_input').value = reason.trim();
+    document.getElementById('report_reason_input').closest('form').submit();
+}
+</script>
 {% endblock %}

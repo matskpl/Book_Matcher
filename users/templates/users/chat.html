@@ -38,6 +38,14 @@
             <a href="{% url 'user_profile' other_user.id %}" class="btn-clear-filters">
                 👤 Profil
             </a>
+
+            <form id="report-form-chat" method="post" action="{% url 'user_profile' other_user.id %}" style="display:none;">
+                {% csrf_token %}
+                <input type="hidden" name="report_reason" id="report_reason_input_chat" value="">
+            </form>
+            <button type="button" class="btn-nav-action btn-danger" onclick="openReportPromptChat()" title="Zgłoś użytkownika">
+                ⚠️ Zgłoś
+            </button>
         </div>
     </div>
 
@@ -106,6 +114,14 @@ document.addEventListener('DOMContentLoaded', function() {
         .catch(err => console.error('Error:', err));
     });
 });
+function openReportPromptChat(){
+    const reason = prompt('Podaj powód zgłoszenia:');
+    if(reason === null) {
+        return;
+    }
+    document.getElementById('report_reason_input_chat').value = reason.trim();
+    document.getElementById('report_reason_input').closest('form').submit();
+}
 </script>
 
 {% endblock %}

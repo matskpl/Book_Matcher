@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import RegisterForm, ProfileForm
 from django.db.models import Q
-from .models import Profile, BookSwipe, ChatMessage, Friendship, get_friendship_status
+from .models import Profile, BookSwipe, ChatMessage, Friendship, get_friendship_status, Report
 from books.models import Book
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -265,6 +265,18 @@ def user_profile(request, user_id):
     user = get_object_or_404(User, id=user_id)
     if user == request.user:
         return redirect('profile')
+
+    if request.method == 'POST' and 'report_reason' in request.POST:
+        reason = request.POST.get('report_reason', '').strip()
+        if not reason:
+            messages.error(request, 'Podaj powód zgłoszenia.')
+        else:
+            Report.objects.create(
+                reporting_user=request.user,
+                reported_user=user,
+                reason=reason
+            )
+            return redirect(request.META.get('HTTP_REFERER', '/'))
 
     try:
         profile = Profile.objects.get(user=user)
