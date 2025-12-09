@@ -59,3 +59,18 @@ def get_friendship_status(a, b):
         return "received"
     return "none"
 
+class Report(models.Model):
+    reporting_user = models.ForeignKey(User, related_name='reports_made', on_delete=models.CASCADE)
+    reported_user = models.ForeignKey(User, related_name='reports_received', on_delete=models.CASCADE)
+    reason = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    resolved = models.BooleanField(default=False)
+    resolved_by = models.ForeignKey(User, null=True, blank=True, related_name='reports_resolved', on_delete=models.SET_NULL)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Report {self.id}: {self.reporting_user.username} -> {self.reported_user.username}"
+
