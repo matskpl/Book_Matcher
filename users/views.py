@@ -270,6 +270,7 @@ def user_profile(request, user_id):
         reason = request.POST.get('report_reason', '').strip()
         if not reason:
             messages.error(request, 'Podaj powód zgłoszenia.')
+            return redirect(request.META.get('HTTP_REFERER', '/'))
         else:
             Report.objects.create(
                 reporting_user=request.user,
