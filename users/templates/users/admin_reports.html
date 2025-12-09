@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Panel Zgłoszeń - Bookmatch{% endblock %}
+
+{% block content %}
+<div class="content-container" style="max-width: 900px;">
+    <h1>Panel Administratora</h1>
+    <p>Zalogowano jako: <strong>{{ user.username }}</strong></p>
+    
+    <hr>
+
+    <h3>Lista zgłoszeń użytkowników</h3>
+
+    {% if reports %}
+        <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+            <thead style="background-color: #f8f9fa;">
+                <tr>
+                    <th style="padding: 10px; border: 1px solid #dee2e6;">Status</th>
+                    <th style="padding: 10px; border: 1px solid #dee2e6;">Zgłoszony</th>
+                    <th style="padding: 10px; border: 1px solid #dee2e6;">Powód</th>
+                    <th style="padding: 10px; border: 1px solid #dee2e6;">Zgłaszający</th>
+                    <th style="padding: 10px; border: 1px solid #dee2e6;">Data</th>
+                    <th style="padding: 10px; border: 1px solid #dee2e6;">Akcja</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr style="background-color: {% if report.resolved %}#f1f1f1{% else %}#ffffff{% endif %};">
+                    <td style="padding: 10px; border: 1px solid #dee2e6; text-align: center;">
+                        {% if report.resolved %}
+                            <span style="color: green;">✔ Rozwiązane</span>
+                        {% else %}
+                            <span style="color: red; font-weight: bold;">NOWE</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 10px; border: 1px solid #dee2e6;">
+                        <strong>{{ report.reported_user.username }}</strong>
+                    </td>
+                    <td style="padding: 10px; border: 1px solid #dee2e6;">
+                        {{ report.reason }}
+                    </td>
+                    <td style="padding: 10px; border: 1px solid #dee2e6;">
+                        {{ report.reporting_user.username }}
+                    </td>
+                    <td style="padding: 10px; border: 1px solid #dee2e6;">
+                        {{ report.created_at|date:"d.m.Y H:i" }}
+                    </td>
+                    <td style="padding: 10px; border: 1px solid #dee2e6; text-align: center;">
+                        {% if not report.resolved %}
+                            <a href="{% url 'resolve_report' report.id %}" 
+                               style="background-color: #28a745; color: white; padding: 5px 10px; text-decoration: none; border-radius: 4px; font-size: 0.8em;">
+                               Oznacz jako rozwiązane
+                            </a>
+                        {% else %}
+                            <small>Rozwiązał: {{ report.resolved_by.username }}</small>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div style="text-align: center; padding: 40px;">
+            <h3>Brak zgłoszeń!</h3>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
