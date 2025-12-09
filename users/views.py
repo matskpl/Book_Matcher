@@ -5,11 +5,12 @@ from django.db.models import Q
 from .models import Profile, BookSwipe, ChatMessage, Friendship, get_friendship_status, Report
 from books.models import Book
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 import random
 from django.contrib import messages
 from django.http import JsonResponse
 import json
+from django.utils import timezone
 def register(request):
     if request.method == 'POST':
         form = RegisterForm(request.POST)
@@ -28,6 +29,8 @@ def register(request):
 
 @login_required
 def profile(request):
+    if request.user.is_superuser:
+        return redirect('admin_reports')
     profile, created = Profile.objects.get_or_create(user=request.user)
     recent_books = Book.objects.filter(added_by=request.user).order_by('-created_at')[:3]
     if request.method == 'POST':
@@ -383,3 +386,25 @@ def accept_friend(request, request_id):
     f_request.accepted = True
     f_request.save()
     return redirect(request.META.get('HTTP_REFERER', '/'))
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def admin_reports(request):
+    reports = Report.objects.all().order_by('-created_at')
+    
+    return render(request, 'users/admin_reports.html', {
+        'reports': reports
+    })
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def resolve_report(request, report_id):
+    report = get_object_or_404(Report, id=report_id)
+    
+    # Oznaczamy jako rozwiązane
+    report.resolved = True
+    report.resolved_by = request.user
+    report.resolved_at = timezone.now()
+    report.save()
+    
+    return redirect('admin_reports')

@@ -24,6 +24,8 @@ urlpatterns = [
     path('chat/<int:user_id>/messages/', views.get_messages_ajax, name='get_messages_ajax'),
     path('add-friend/<int:user_id>/', views.add_friend, name='add_friend'),
     path('accept-friend/<int:request_id>/', views.accept_friend, name='accept_friend'),
+    path('admin-reports/', views.admin_reports, name='admin_reports'),
+    path('resolve-report/<int:report_id>/', views.resolve_report, name='resolve_report'),
 
     
 ]
