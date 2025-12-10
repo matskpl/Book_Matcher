@@ -10,7 +10,7 @@
             <div class="profile-left">
                 <h1>Profil {{ profile_user.username }}</h1>
                 {% if is_match %}
-                    <p>To jest twój match!</p>
+                    <p class="match-indicator">❤️ To jest twój match!</p>
                 {% else %}
                     <p>Profil użytkownika {{ profile_user.username }}.</p>
                 {% endif %}
@@ -26,37 +26,46 @@
                     {% if profile and profile.bio %}
                         <p>{{ profile.bio }}</p>
                     {% else %}
-                        <p style="color: #777;">Użytkownik nie dodał jeszcze opisu.</p>
+                        <p style="color: #777; font-style: italic;">Użytkownik nie dodał jeszcze opisu.</p>
                     {% endif %}
                 </div>
 
                 <div class="profile-actions">
-                    <a href="{% url 'chat' profile_user.id %}" class="btn btn-chat">Czat</a>
+                    <a href="{% url 'chat' profile_user.id %}" class="btn btn-chat">💬 Czat</a>
                     <a href="{% url 'all_matches' %}" class="btn">← Powrót do matchy</a>
-                    {% if friend_status == "none" %}
-                        <form method="post" action="{% url 'add_friend' profile_user.id %}">
+                    
+                    <div class="friend-action-area">
+                        {% if friend_status == "none" %}
+                            <form method="post" action="{% url 'add_friend' profile_user.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary">➕ Dodaj znajomego</button>
+                            </form>
+
+                        {% elif friend_status == "sent" %}
+                            <button class="btn btn-secondary" disabled>⏳ Wysłano zaproszenie</button>
+
+                        {% elif friend_status == "received" %}
+                            <form method="post" action="{% url 'accept_friend' friend_request_id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success">✅ Akceptuj zaproszenie</button>
+                            </form>
+
+                        {% elif friend_status == "friends" %}
+                            <div class="friend-status-badge">
+                                <span class="checkmark">✔</span> Jesteście znajomymi
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="report-section">
+                        <form method="post" action="" style="width: 100%;">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-secondary">Dodaj znajomego</button>
+                            <input type="hidden" name="report_reason" id="report_reason_input" value="">
+                            <button type="button" class="btn btn-report" onclick="openReportPrompt()">
+                                🚩 Zgłoś użytkownika
+                            </button>
                         </form>
-
-                    {% elif friend_status == "sent" %}
-                        <button class="btn btn-secondary" disabled>Wysłano</button>
-
-                    {% elif friend_status == "received" %}
-                        <form method="post" action="{% url 'accept_friend' friend_request_id %}">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-success">Akceptuj</button>
-                        </form>
-
-                    {% elif friend_status == "friends" %}
-                        <button class="btn btn-success" disabled>Znajomi</button>
-                    {% endif %}
-
-                    <form method="post" action="" style="display:inline;">
-                        {% csrf_token %}
-                        <input type="hidden" name="report_reason" id="report_reason_input" value="">
-                        <button type="button" class="btn btn-danger" onclick="openReportPrompt()">Zgłoś użytkownika</button>
-                    </form>
+                    </div>
                 </div>
             </div>
 
