@@ -20,12 +20,16 @@ urlpatterns = [
     path('all-matches/', views.all_matches, name='all_matches'),
     path('user/<int:user_id>/', views.user_profile, name='user_profile'),
     path('chat/<int:user_id>/', views.chat_view, name='chat'),
+    path('admin/chat/<int:user_id>/<int:user2_id>/', views.chat_view, name='admin_chat_view'),
         path('chat/<int:user_id>/send/', views.send_message_ajax, name='send_message_ajax'),
     path('chat/<int:user_id>/messages/', views.get_messages_ajax, name='get_messages_ajax'),
     path('add-friend/<int:user_id>/', views.add_friend, name='add_friend'),
     path('accept-friend/<int:request_id>/', views.accept_friend, name='accept_friend'),
     path('admin-reports/', views.admin_reports, name='admin_reports'),
     path('resolve-report/<int:report_id>/', views.resolve_report, name='resolve_report'),
+    path('punishment/', views.punishment_page, name='punishment_page'),
+    path('punish/<int:user_id>/', views.punish_user, name='punish_user'),
+    path('lift-punishment/<int:user_id>/', views.lift_punishment, name='lift_punishment'),
 
     
 ]

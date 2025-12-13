@@ -35,6 +35,8 @@
                     </td>
                     <td style="padding: 10px; border: 1px solid #dee2e6;">
                         <strong>{{ report.reported_user.username }}</strong>
+                        <br>
+                        <a href="{% url 'user_profile' report.reported_user.id %}" style="color: #007bff; text-decoration: none; font-size: 0.8em;">👤 Profil</a>
                     </td>
                     <td style="padding: 10px; border: 1px solid #dee2e6;">
                         {{ report.reason }}
@@ -46,9 +48,14 @@
                         {{ report.created_at|date:"d.m.Y H:i" }}
                     </td>
                     <td style="padding: 10px; border: 1px solid #dee2e6; text-align: center;">
+                        <a href="{% url 'admin_chat_view' report.reporting_user.id report.reported_user.id %}" 
+                           style="background-color: #17a2b8; color: white; padding: 3px 6px; text-decoration: none; border-radius: 3px; font-size: 0.75em; display: inline-block; margin-bottom: 3px;">
+                           💬 Czat
+                        </a>
+                        <br>
                         {% if not report.resolved %}
                             <a href="{% url 'resolve_report' report.id %}" 
-                               style="background-color: #28a745; color: white; padding: 5px 10px; text-decoration: none; border-radius: 4px; font-size: 0.8em;">
+                               style="background-color: #28a745; color: white; padding: 3px 6px; text-decoration: none; border-radius: 3px; font-size: 0.75em;">
                                Oznacz jako rozwiązane
                             </a>
                         {% else %}
