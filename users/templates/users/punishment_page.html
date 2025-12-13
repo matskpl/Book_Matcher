@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Konto zablokowane - Bookmatch{% endblock %}
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 60vh;">
+    <div style="max-width: 500px; padding: 40px; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 10px; text-align: center;">
+        <h1 style="color: #721c24; margin-bottom: 20px;">🚫 Konto zablokowane</h1>
+        <div style="background-color: white; padding: 20px; border-radius: 5px; margin-bottom: 20px;">
+            <h3 style="color: #721c24; margin-bottom: 15px;">Szczegóły kary:</h3>
+            <p><strong>Powód:</strong> {{ punishment.reason }}</p>
+            <p><strong>Data rozpoczęcia:</strong> {{ punishment.start_date|date:"d.m.Y H:i" }}</p>
+            <p><strong>Data zakończenia:</strong> {{ punishment.end_date|date:"d.m.Y H:i" }}</p>
+        </div>
+        
+        <p style="color: #721c24; margin-bottom: 20px;">
+            Twoje konto zostało czasowo zablokowane przez administratora. 
+            Nie możesz korzystać z serwisu do wskazanej daty.
+        </p>
+    </div>
+</div>
+{% endblock %}

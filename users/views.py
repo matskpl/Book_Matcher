@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import RegisterForm, ProfileForm
 from django.db.models import Q
-from .models import Profile, BookSwipe, ChatMessage, Friendship, get_friendship_status, Report
+from .models import Profile, BookSwipe, ChatMessage, Friendship, Punishment, get_friendship_status, Report
 from books.models import Book
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -11,6 +11,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 import json
 from django.utils import timezone
+from datetime import timedelta
 def register(request):
     if request.method == 'POST':
         form = RegisterForm(request.POST)
@@ -268,7 +269,13 @@ def user_profile(request, user_id):
     user = get_object_or_404(User, id=user_id)
     if user == request.user:
         return redirect('profile')
-
+    active_punishment = None
+    if request.user.is_staff:
+        active_punishment = Punishment.objects.filter(
+            user=user,
+            is_active=True,
+            end_date__gt=timezone.now()
+        ).first()
     if request.method == 'POST' and 'report_reason' in request.POST:
         reason = request.POST.get('report_reason', '').strip()
         if not reason:
@@ -297,14 +304,32 @@ def user_profile(request, user_id):
         'books_count': user_books.count(),
         'is_match': is_match,
         'friend_status': friend_status,
-        'friend_request_id': friend_request_id
+        'friend_request_id': friend_request_id,
+        'active_punishment': active_punishment
     }
 
     return render(request, 'users/user_profile.html', context)
 @login_required
-def chat_view(request, user_id):
+def chat_view(request, user_id, user2_id=None):
+    if user2_id and request.user.is_superuser:
+        user1 = get_object_or_404(User, id=user_id)
+        user2 = get_object_or_404(User, id=user2_id)
+        chat_messages = ChatMessage.objects.filter(
+            (Q(sender=user1) & Q(receiver=user2)) |
+            (Q(sender=user2) & Q(receiver=user1))
+        ).order_by('timestamp')
+        context = {
+            'other_user': user2,
+            'chat_messages': chat_messages,
+            'is_admin_view': True,
+            'reporter_user': user1,
+            'reported_user': user2,
+            'friend_status': None,
+            'friend_request_id': None
+        }
+        return render(request, 'users/chat.html', context)
     other_user = get_object_or_404(User, id=user_id)
-    if not _is_match(request.user, other_user):
+    if not request.user.is_superuser and not _is_match(request.user, other_user):
         return redirect('all_matches')
     chat_messages = ChatMessage.objects.filter(
         (Q(sender=request.user) & Q(receiver=other_user)) |
@@ -406,5 +431,70 @@ def resolve_report(request, report_id):
     report.resolved_by = request.user
     report.resolved_at = timezone.now()
     report.save()
-    
     return redirect('admin_reports')
+@login_required
+def punishment_page(request):
+    punishment = Punishment.objects.filter(
+        user=request.user,
+        is_active=True,
+        end_date__gt=timezone.now()
+    ).first()
+    if not punishment:
+        return redirect('profile')
+    context = {
+        'punishment': punishment
+    }
+    return render(request, 'users/punishment_page.html', context)
+@login_required
+def punish_user(request, user_id):
+    if not request.user.is_staff:
+        messages.error(request, 'Brak uprawnień.')
+        return redirect('profile')
+    user = get_object_or_404(User, id=user_id)
+    if request.method == 'POST':
+        reason = request.POST.get('reason', '').strip()
+        days = request.POST.get('days')
+        if not reason or not days:
+            messages.error(request, 'Podaj powód i liczbę dni.') 
+        try:
+            days = int(days)
+            if days <= 0:
+                raise ValueError()
+        except ValueError:
+            messages.error(request, 'Liczba dni musi być dodatnia.')
+        existing_punishment = Punishment.objects.filter(
+            user=user,
+            is_active=True,
+            end_date__gt=timezone.now()
+        ).first()
+        if existing_punishment:
+            messages.warning(request, 'Użytkownik już ma aktywną karę.')
+        end_date = timezone.now() + timedelta(days=days)
+        Punishment.objects.create(
+            user=user,
+            punished_by=request.user,
+            reason=reason,
+            end_date=end_date
+        )
+        messages.success(request, f'Użytkownik {user.username} został ukarany na {days} dni.')
+    return redirect('user_profile', user_id=user_id)
+@login_required
+def lift_punishment(request, user_id):
+    if not request.user.is_staff:
+        messages.error(request, 'Brak uprawnień.')
+        return redirect('profile')
+    user = get_object_or_404(User, id=user_id)
+    punishment = Punishment.objects.filter(
+        user=user,
+        is_active=True,
+        end_date__gt=timezone.now()
+    ).first()
+    if punishment:
+        punishment.is_active = False
+        punishment.lifted_by = request.user
+        punishment.lifted_at = timezone.now()
+        punishment.save()
+        messages.success(request, f'Kara dla {user.username} została zniesiona.')
+    else:
+        messages.info(request, 'Użytkownik nie ma aktywnej kary.')
+    return redirect('user_profile', user_id=user_id)
