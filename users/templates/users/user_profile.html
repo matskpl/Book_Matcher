@@ -10,7 +10,7 @@
             <div class="profile-left">
                 <h1>Profil {{ profile_user.username }}</h1>
                 {% if is_match %}
-                    <p>To jest twój match!</p>
+                    <p class="match-indicator">❤️ To jest twój match!</p>
                 {% else %}
                     <p>Profil użytkownika {{ profile_user.username }}.</p>
                 {% endif %}
@@ -26,37 +26,84 @@
                     {% if profile and profile.bio %}
                         <p>{{ profile.bio }}</p>
                     {% else %}
-                        <p style="color: #777;">Użytkownik nie dodał jeszcze opisu.</p>
+                        <p style="color: #777; font-style: italic;">Użytkownik nie dodał jeszcze opisu.</p>
                     {% endif %}
                 </div>
 
+                {% if user.is_staff and profile_user != user %}
+                    <div style="margin-top: 20px; padding: 15px; background-color: #fff3cd; border-radius: 5px; border: 1px solid #ffeaa7;">
+                        <h4 style="margin-bottom: 10px;">🛡️ Panel Administratora</h4>
+                        {% if active_punishment %}
+                            <div style="background-color: #f8d7da; padding: 10px; border-radius: 5px; margin-bottom: 10px;">
+                                <p><strong>Użytkownik jest ukarany do:</strong> {{ active_punishment.end_date|date:"d.m.Y H:i" }}</p>
+                                <p><strong>Powód:</strong> {{ active_punishment.reason }}</p>
+                                <p><strong>Ukarał:</strong> {{ active_punishment.punished_by.username }}</p>
+                                
+                                <form method="post" action="{% url 'lift_punishment' profile_user.id %}" style="margin-top: 10px;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-success" onclick="return confirm('Czy na pewno chcesz znieść karę?')">
+                                        Znieś karę
+                                    </button>
+                                </form>
+                            </div>
+                        {% else %}
+                            <button type="button" onclick="togglePunishmentForm()" class="btn btn-danger" style="margin-bottom: 10px;">
+                                Ukaraj użytkownika
+                            </button>
+                            
+                            <form id="punishment-form" method="post" action="{% url 'punish_user' profile_user.id %}" style="display: none;">
+                                {% csrf_token %}
+                                <div style="margin-bottom: 10px;">
+                                    <label>Powód kary:</label>
+                                    <textarea name="reason" placeholder="Podaj powód kary..." required rows="3" style="width: 100%; margin-top: 5px;"></textarea>
+                                </div>
+                                <div style="margin-bottom: 10px;">
+                                    <label>Liczba dni:</label>
+                                    <input type="number" name="days" min="1" max="365" placeholder="np. 7" required style="width: 100px; margin-left: 10px;">
+                                </div>
+                                <button type="submit" class="btn btn-danger">Ukaraj</button>
+                                <button type="button" onclick="togglePunishmentForm()" class="btn btn-secondary">Anuluj</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
                 <div class="profile-actions">
-                    <a href="{% url 'chat' profile_user.id %}" class="btn btn-chat">Czat</a>
+                    <a href="{% url 'chat' profile_user.id %}" class="btn btn-chat">💬 Czat</a>
                     <a href="{% url 'all_matches' %}" class="btn">← Powrót do matchy</a>
-                    {% if friend_status == "none" %}
-                        <form method="post" action="{% url 'add_friend' profile_user.id %}">
+                    
+                    <div class="friend-action-area">
+                        {% if friend_status == "none" %}
+                            <form method="post" action="{% url 'add_friend' profile_user.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary">➕ Dodaj znajomego</button>
+                            </form>
+
+                        {% elif friend_status == "sent" %}
+                            <button class="btn btn-secondary" disabled>⏳ Wysłano zaproszenie</button>
+
+                        {% elif friend_status == "received" %}
+                            <form method="post" action="{% url 'accept_friend' friend_request_id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success">✅ Akceptuj zaproszenie</button>
+                            </form>
+
+                        {% elif friend_status == "friends" %}
+                            <div class="friend-status-badge">
+                                <span class="checkmark">✔</span> Jesteście znajomymi
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="report-section">
+                        <form method="post" action="" style="width: 100%;">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-secondary">Dodaj znajomego</button>
+                            <input type="hidden" name="report_reason" id="report_reason_input" value="">
+                            <button type="button" class="btn btn-report" onclick="openReportPrompt()">
+                                🚩 Zgłoś użytkownika
+                            </button>
                         </form>
-
-                    {% elif friend_status == "sent" %}
-                        <button class="btn btn-secondary" disabled>Wysłano</button>
-
-                    {% elif friend_status == "received" %}
-                        <form method="post" action="{% url 'accept_friend' friend_request_id %}">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-success">Akceptuj</button>
-                        </form>
-
-                    {% elif friend_status == "friends" %}
-                        <button class="btn btn-success" disabled>Znajomi</button>
-                    {% endif %}
-
-                    <form method="post" action="" style="display:inline;">
-                        {% csrf_token %}
-                        <input type="hidden" name="report_reason" id="report_reason_input" value="">
-                        <button type="button" class="btn btn-danger" onclick="openReportPrompt()">Zgłoś użytkownika</button>
-                    </form>
+                    </div>
                 </div>
             </div>
 
@@ -106,6 +153,11 @@ function openReportPrompt(){
     }
     document.getElementById('report_reason_input').value = reason.trim();
     document.getElementById('report_reason_input').closest('form').submit();
+}
+
+function togglePunishmentForm() {
+    const form = document.getElementById('punishment-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
 }
 </script>
 {% endblock %}

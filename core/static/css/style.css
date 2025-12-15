@@ -982,3 +982,44 @@ p, div, span {
     gap: 10px;
     align-items: center;
 }
+
+.match-indicator {
+    color: #e91e63;
+    font-weight: bold;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.friend-action-area {
+    margin-top: 10px;
+    width: 100%;
+}
+
+.friend-status-badge {
+    background-color: #e8f5e9;
+    color: #2e7d32;          
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-weight: 600;
+    text-align: center;
+    border: 1px solid #c8e6c9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    cursor: default;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.friend-status-badge .checkmark {
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.report-section {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+    width: 100%;
+}

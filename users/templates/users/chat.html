@@ -1,89 +1,120 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Czat z {{ other_user.username }}{% endblock %}
+{% block title %}
+    {% if is_admin_view %}
+        Admin: Podgląd czatu
+    {% else %}
+        Czat z {{ other_user.username }}
+    {% endif %}
+{% endblock %}
 
 {% block content %}
 
 <div class="content-container container-wide">
     
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #eee; padding-bottom: 15px; flex-wrap: wrap; gap: 10px;">
-        <h2 style="margin: 0;">{{ other_user.username }}</h2>
         
-        <div style="display: flex; gap: 10px; align-items: center;">
+        {% if is_admin_view %}
+            <h2 style="margin: 0;">Admin: {{ reporter_user.username }} ↔ {{ reported_user.username }}</h2>
+            <div style="display: flex; gap: 10px;">
+                <a href="{% url 'user_profile' reported_user.id %}" class="btn btn-secondary">{{ reported_user.username }}</a>
+                <a href="{% url 'admin_reports' %}" class="btn">Panel zgłoszeń</a>
+            </div>
+        {% else %}
+            <h2 style="margin: 0;">{{ other_user.username }}</h2>
             
-            {% if friend_status == "none" %}
-                <a href="#" onclick="document.getElementById('add-friend-form-chat').submit(); return false;" class="btn-nav-action" style="background-color: #28a745; color: white;">
-                    ➕ Dodaj
+            <div style="display: flex; gap: 10px; align-items: center;">
+                
+                {% if friend_status == "none" %}
+                    <a href="#" onclick="document.getElementById('add-friend-form-chat').submit(); return false;" class="btn-nav-action" style="background-color: #28a745; color: white;">
+                        ➕ Dodaj
+                    </a>
+                    <form id="add-friend-form-chat" method="post" action="{% url 'add_friend' other_user.id %}" style="display:none;">
+                        {% csrf_token %}
+                    </form>
+                {% elif friend_status == "received" %}
+                    <a href="#" onclick="document.getElementById('accept-friend-form-chat').submit(); return false;" class="btn-nav-action" style="background-color: #17a2b8; color: white;">
+                        ✔ Akceptuj
+                    </a>
+                    <form id="accept-friend-form-chat" method="post" action="{% url 'accept_friend' friend_request_id %}" style="display:none;">
+                        {% csrf_token %}
+                    </form>
+                {% elif friend_status == "sent" %}
+                     <span style="font-size: 0.8rem; color: #888; margin-right: 5px;">(Zaproszenie wysłane)</span>
+                {% elif friend_status == "friends" %}
+                     <span style="font-size: 1.2rem;" title="Jesteście znajomymi">🤝</span>
+                {% endif %}
+                
+                <a href="{% url 'match' other_user.id %}" class="btn-nav-action btn-secondary-action">
+                    ← Match
                 </a>
-                <form id="add-friend-form-chat" method="post" action="{% url 'add_friend' other_user.id %}" style="display:none;">
-                    {% csrf_token %}
-                </form>
-            {% elif friend_status == "received" %}
-                <a href="#" onclick="document.getElementById('accept-friend-form-chat').submit(); return false;" class="btn-nav-action" style="background-color: #17a2b8; color: white;">
-                    ✔ Akceptuj
+                <a href="{% url 'user_profile' other_user.id %}" class="btn-clear-filters">
+                    👤 Profil
                 </a>
-                <form id="accept-friend-form-chat" method="post" action="{% url 'accept_friend' friend_request_id %}" style="display:none;">
-                    {% csrf_token %}
-                </form>
-            {% elif friend_status == "sent" %}
-                 <span style="font-size: 0.8rem; color: #888; margin-right: 5px;">(Zaproszenie wysłane)</span>
-            {% elif friend_status == "friends" %}
-                 <span style="font-size: 1.2rem;" title="Jesteście znajomymi">🤝</span>
-            {% endif %}
-            
-            <a href="{% url 'match' other_user.id %}" class="btn-nav-action btn-secondary-action">
-                ← Match
-            </a>
-            <a href="{% url 'user_profile' other_user.id %}" class="btn-clear-filters">
-                👤 Profil
-            </a>
-            {% if i_blocked_them %}
-                <a href="{% url 'block_user' other_user.id %}" 
-                   class="btn-nav-action" 
-                   style="background-color: #28a745; color: white; text-decoration: none;" 
-                   title="Kliknij, aby odblokować"
-                   onclick="return confirm('Czy na pewno chcesz ODBLOKOWAĆ tego użytkownika?');">
-                    🔓 Odblokuj
-                </a>
-            {% else %}
-                <a href="{% url 'block_user' other_user.id %}" 
-                   class="btn-nav-action" 
-                   style="background-color: #dc3545; color: white; text-decoration: none;" 
-                   title="Kliknij, aby zablokować"
-                   onclick="return confirm('Czy na pewno chcesz ZABLOKOWAĆ tego użytkownika?');">
-                    🚫 Zablokuj
-                </a>
-            {% endif %}
 
-            <form id="report-form-chat" method="post" action="{% url 'user_profile' other_user.id %}" style="display:none;">
-                {% csrf_token %}
-                <input type="hidden" name="report_reason" id="report_reason_input_chat" value="">
-            </form>
-            <button type="button" class="btn-nav-action btn-danger" onclick="openReportPromptChat()" title="Zgłoś użytkownika">
-                ⚠️ Zgłoś
-            </button>
-        </div>
+                {% if i_blocked_them %}
+                    <a href="{% url 'block_user' other_user.id %}" 
+                       class="btn-nav-action" 
+                       style="background-color: #28a745; color: white; text-decoration: none;" 
+                       title="Kliknij, aby odblokować"
+                       onclick="return confirm('Czy na pewno chcesz ODBLOKOWAĆ tego użytkownika?');">
+                        🔓 Odblokuj
+                    </a>
+                {% else %}
+                    <a href="{% url 'block_user' other_user.id %}" 
+                       class="btn-nav-action" 
+                       style="background-color: #dc3545; color: white; text-decoration: none;" 
+                       title="Kliknij, aby zablokować"
+                       onclick="return confirm('Czy na pewno chcesz ZABLOKOWAĆ tego użytkownika?');">
+                        🚫 Zablokuj
+                    </a>
+                {% endif %}
+
+                <form id="report-form-chat" method="post" action="{% url 'user_profile' other_user.id %}" style="display:none;">
+                    {% csrf_token %}
+                    <input type="hidden" name="report_reason" id="report_reason_input_chat" value="">
+                </form>
+                <button type="button" class="btn-nav-action" onclick="openReportPromptChat()" title="Zgłoś użytkownika" style="background-color: #dc3545; color: white; border: 1px solid #dc3545; font-family: 'Roboto';">
+                    ⚠️ Zgłoś
+                </button>
+            </div>
+        {% endif %}
     </div>
 
     <div class="chat-layout">
         <div id="chat-box" class="chat-messages-area">
             {% for message in chat_messages %}
-                <div class="msg-row {% if message.sender == request.user %}msg-sent{% else %}msg-received{% endif %}" data-id="{{ message.id }}">
+                <div class="msg-row {% if is_admin_view %}{% if message.sender == reporter_user %}msg-sent{% else %}msg-received{% endif %}{% else %}{% if message.sender == request.user %}msg-sent{% else %}msg-received{% endif %}{% endif %}" data-id="{{ message.id }}">
+                    {% if is_admin_view %}
+                        <div style="font-size: 0.8em; color: #666; margin-bottom: 3px;">
+                            <strong>{{ message.sender.username }}</strong> - {{ message.timestamp|date:"d.m H:i" }}
+                        </div>
+                    {% endif %}
                     <div class="msg-bubble">
                         {{ message.message }}
-                        <span class="msg-time">{{ message.timestamp|date:"H:i" }}</span>
+                        {% if not is_admin_view %}
+                            <span class="msg-time">{{ message.timestamp|date:"H:i" }}</span>
+                        {% endif %}
                     </div>
                 </div>
             {% empty %}
                 <div id="empty-state" style="text-align: center; color: #888; margin-top: 40px;">
-                    <p>To początek waszej rozmowy.</p>
-                    <p>Napisz "Cześć"! 👋</p>
+                    {% if is_admin_view %}
+                        <p>Brak wiadomości między tymi użytkownikami.</p>
+                    {% else %}
+                        <p>To początek waszej rozmowy.</p>
+                        <p>Napisz "Cześć"! 👋</p>
+                    {% endif %}
                 </div>
             {% endfor %}
         </div>
 
-        {% if is_blocked %}
+        {% if is_admin_view %}
+            <div style="text-align: center; padding: 15px; background-color: #f8f9fa; border-radius: 5px; color: #666; margin-top: 15px;">
+                Tryb podglądu administratora - brak możliwości wysyłania wiadomości
+            </div>
+        {% elif is_blocked %}
             <div style="padding: 20px; text-align: center; background-color: #f8d7da; color: #721c24; border-top: 1px solid #ddd; margin-top: auto;">
                 <p style="margin: 0; font-weight: bold;">🚫 Konwersacja jest zablokowana.</p>
                 <p style="margin: 5px 0 0 0; font-size: 0.9rem;">Nie możecie wysyłać do siebie wiadomości.</p>
@@ -98,10 +129,11 @@
     </div>
 </div>
 
+{% if not is_admin_view %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const chatBox = document.getElementById('chat-box');
-    const chatForm = document.getElementById('chat-form');
+    const chatForm = document.getElementById('chat-form'); 
     const msgInput = document.getElementById('msg-input');
     const emptyState = document.getElementById('empty-state');
     const userId = {{ other_user.id }};
@@ -130,18 +162,7 @@ document.addEventListener('DOMContentLoaded', function() {
         chatBox.appendChild(row);
         scrollToBottom();
     }
-
-    function appendMessage(text, isOwn) {
-        if(emptyState) emptyState.style.display = 'none';
-        const row = document.createElement('div');
-        row.className = isOwn ? 'msg-row msg-sent' : 'msg-row msg-received';
-        const now = new Date();
-        const timeString = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
-        row.innerHTML = `<div class="msg-bubble">${text}<span class="msg-time">${timeString}</span></div>`;
-        chatBox.appendChild(row);
-        scrollToBottom();
-    }
-
+    
     function checkForNewMessages() {
         fetch(`/accounts/chat/${userId}/messages/?last_message_id=${lastMessageId}`)
         .then(response => response.json())
@@ -155,25 +176,27 @@ document.addEventListener('DOMContentLoaded', function() {
         })
         .catch(error => console.error('Error:', error));
     }
-    if (chatForm) {
-    chatForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        const text = msgInput.value.trim();
-        if(!text) return;
-        msgInput.value = '';
-        const formData = new FormData();
-        formData.append('message', text);
-        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
 
-        fetch(`/accounts/chat/${userId}/send/`, { method: 'POST', body: formData })
-        .then(res => res.json())
-        .then(data => { if(!data.success) console.error('Błąd:', data.error); })
-        .catch(err => console.error('Error:', err));
-    });
+    if (chatForm) {
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const text = msgInput.value.trim();
+            if(!text) return;
+            msgInput.value = '';
+            const formData = new FormData();
+            formData.append('message', text);
+            formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+
+            fetch(`/accounts/chat/${userId}/send/`, { method: 'POST', body: formData })
+            .then(res => res.json())
+            .then(data => { if(!data.success) console.error('Błąd:', data.error); })
+            .catch(err => console.error('Error:', err));
+        });
     }
 
     setInterval(checkForNewMessages, 1000);
 });
+
 function openReportPromptChat(){
     const reason = prompt('Podaj powód zgłoszenia:');
     if(reason === null) {
@@ -183,5 +206,6 @@ function openReportPromptChat(){
     document.getElementById('report_reason_input_chat').closest('form').submit();
 }
 </script>
+{% endif %}
 
 {% endblock %}

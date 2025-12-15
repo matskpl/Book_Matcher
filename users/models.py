@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 # Create your models here.
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
@@ -73,6 +74,22 @@ class Report(models.Model):
 
     def __str__(self):
         return f"Report {self.id}: {self.reporting_user.username} -> {self.reported_user.username}"
+class Punishment(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='punishments')
+    punished_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='given_punishments')
+    reason = models.TextField()
+    start_date = models.DateTimeField(auto_now_add=True)
+    end_date = models.DateTimeField()
+    is_active = models.BooleanField(default=True)
+    lifted_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='lifted_punishments')
+    lifted_at = models.DateTimeField(null=True, blank=True)
+    def __str__(self):
+        return f"Kara dla {self.user.username} do {self.end_date}"
+
+    @property
+    def is_expired(self):
+        return timezone.now() > self.end_date
+
 
 class UserBlock(models.Model):
     blocker = models.ForeignKey(User, related_name='blocking', on_delete=models.CASCADE, verbose_name="Blokujący")
@@ -94,3 +111,5 @@ class UserBlock(models.Model):
 
     def __str__(self):
         return f"{self.blocker} zablokował {self.blocked}"
+
+    
