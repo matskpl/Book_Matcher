@@ -2,7 +2,7 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-
+from django.core.exceptions import ValidationError
 # Create your models here.
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
@@ -74,3 +74,23 @@ class Report(models.Model):
     def __str__(self):
         return f"Report {self.id}: {self.reporting_user.username} -> {self.reported_user.username}"
 
+class UserBlock(models.Model):
+    blocker = models.ForeignKey(User, related_name='blocking', on_delete=models.CASCADE, verbose_name="Blokujący")
+    blocked = models.ForeignKey(User, related_name='blocked_by', on_delete=models.CASCADE, verbose_name="Zablokowany")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('blocker', 'blocked')  
+        verbose_name = "Blokada użytkownika"
+        verbose_name_plural = "Blokady użytkowników"
+
+    def clean(self):
+        if self.blocker == self.blocked:
+            raise ValidationError("Nie możesz zablokować samego siebie.")
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.blocker} zablokował {self.blocked}"

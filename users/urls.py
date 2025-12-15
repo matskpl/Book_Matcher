@@ -26,6 +26,7 @@ urlpatterns = [
     path('accept-friend/<int:request_id>/', views.accept_friend, name='accept_friend'),
     path('admin-reports/', views.admin_reports, name='admin_reports'),
     path('resolve-report/<int:report_id>/', views.resolve_report, name='resolve_report'),
+    path('block/<int:user_id>/', views.toggle_block_user, name='block_user'),
 
     
 ]

@@ -38,6 +38,23 @@
             <a href="{% url 'user_profile' other_user.id %}" class="btn-clear-filters">
                 👤 Profil
             </a>
+            {% if i_blocked_them %}
+                <a href="{% url 'block_user' other_user.id %}" 
+                   class="btn-nav-action" 
+                   style="background-color: #28a745; color: white; text-decoration: none;" 
+                   title="Kliknij, aby odblokować"
+                   onclick="return confirm('Czy na pewno chcesz ODBLOKOWAĆ tego użytkownika?');">
+                    🔓 Odblokuj
+                </a>
+            {% else %}
+                <a href="{% url 'block_user' other_user.id %}" 
+                   class="btn-nav-action" 
+                   style="background-color: #dc3545; color: white; text-decoration: none;" 
+                   title="Kliknij, aby zablokować"
+                   onclick="return confirm('Czy na pewno chcesz ZABLOKOWAĆ tego użytkownika?');">
+                    🚫 Zablokuj
+                </a>
+            {% endif %}
 
             <form id="report-form-chat" method="post" action="{% url 'user_profile' other_user.id %}" style="display:none;">
                 {% csrf_token %}
@@ -66,11 +83,18 @@
             {% endfor %}
         </div>
 
-        <form id="chat-form" method="post" class="chat-input-wrapper">
-            {% csrf_token %}
-            <input type="text" id="msg-input" name="message" class="form-input" placeholder="Napisz wiadomość..." autocomplete="off" style="border-radius: 20px;">
-            <button type="submit" class="btn btn-primary" style="width: auto; padding: 10px 25px; border-radius: 20px;">Wyślij</button>
-        </form>
+        {% if is_blocked %}
+            <div style="padding: 20px; text-align: center; background-color: #f8d7da; color: #721c24; border-top: 1px solid #ddd; margin-top: auto;">
+                <p style="margin: 0; font-weight: bold;">🚫 Konwersacja jest zablokowana.</p>
+                <p style="margin: 5px 0 0 0; font-size: 0.9rem;">Nie możecie wysyłać do siebie wiadomości.</p>
+            </div>
+        {% else %}
+            <form id="chat-form" method="post" class="chat-input-wrapper">
+                {% csrf_token %}
+                <input type="text" id="msg-input" name="message" class="form-input" placeholder="Napisz wiadomość..." autocomplete="off" style="border-radius: 20px;">
+                <button type="submit" class="btn btn-primary" style="width: auto; padding: 10px 25px; border-radius: 20px;">Wyślij</button>
+            </form>
+        {% endif %}
     </div>
 </div>
 
@@ -131,7 +155,7 @@ document.addEventListener('DOMContentLoaded', function() {
         })
         .catch(error => console.error('Error:', error));
     }
-
+    if (chatForm) {
     chatForm.addEventListener('submit', function(e) {
         e.preventDefault();
         const text = msgInput.value.trim();
@@ -146,6 +170,7 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(data => { if(!data.success) console.error('Błąd:', data.error); })
         .catch(err => console.error('Error:', err));
     });
+    }
 
     setInterval(checkForNewMessages, 1000);
 });
