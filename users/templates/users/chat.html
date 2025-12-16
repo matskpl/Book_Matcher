@@ -53,6 +53,24 @@
                     👤 Profil
                 </a>
 
+                {% if i_blocked_them %}
+                    <a href="{% url 'block_user' other_user.id %}" 
+                       class="btn-nav-action" 
+                       style="background-color: #28a745; color: white; text-decoration: none;" 
+                       title="Kliknij, aby odblokować"
+                       onclick="return confirm('Czy na pewno chcesz ODBLOKOWAĆ tego użytkownika?');">
+                        🔓 Odblokuj
+                    </a>
+                {% else %}
+                    <a href="{% url 'block_user' other_user.id %}" 
+                       class="btn-nav-action" 
+                       style="background-color: #dc3545; color: white; text-decoration: none;" 
+                       title="Kliknij, aby zablokować"
+                       onclick="return confirm('Czy na pewno chcesz ZABLOKOWAĆ tego użytkownika?');">
+                        🚫 Zablokuj
+                    </a>
+                {% endif %}
+
                 <form id="report-form-chat" method="post" action="{% url 'user_profile' other_user.id %}" style="display:none;">
                     {% csrf_token %}
                     <input type="hidden" name="report_reason" id="report_reason_input_chat" value="">
@@ -96,6 +114,11 @@
             <div style="text-align: center; padding: 15px; background-color: #f8f9fa; border-radius: 5px; color: #666; margin-top: 15px;">
                 Tryb podglądu administratora - brak możliwości wysyłania wiadomości
             </div>
+        {% elif is_blocked %}
+            <div style="padding: 20px; text-align: center; background-color: #f8d7da; color: #721c24; border-top: 1px solid #ddd; margin-top: auto;">
+                <p style="margin: 0; font-weight: bold;">🚫 Konwersacja jest zablokowana.</p>
+                <p style="margin: 5px 0 0 0; font-size: 0.9rem;">Nie możecie wysyłać do siebie wiadomości.</p>
+            </div>
         {% else %}
             <form id="chat-form" method="post" class="chat-input-wrapper">
                 {% csrf_token %}
@@ -110,7 +133,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const chatBox = document.getElementById('chat-box');
-    const chatForm = document.getElementById('chat-form');
+    const chatForm = document.getElementById('chat-form'); 
     const msgInput = document.getElementById('msg-input');
     const emptyState = document.getElementById('empty-state');
     const userId = {{ other_user.id }};
@@ -139,16 +162,7 @@ document.addEventListener('DOMContentLoaded', function() {
         chatBox.appendChild(row);
         scrollToBottom();
     }
-    function appendMessage(text, isOwn) {
-    if(emptyState) emptyState.style.display = 'none';
-    const row = document.createElement('div');
-    row.className = isOwn ? 'msg-row msg-sent' : 'msg-row msg-received';
-    const now = new Date();
-    const timeString = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
-    row.innerHTML = `<div class="msg-bubble">${text}<span class="msg-time">${timeString}</span></div>`;
-    chatBox.appendChild(row);
-    scrollToBottom();
-}
+    
     function checkForNewMessages() {
         fetch(`/accounts/chat/${userId}/messages/?last_message_id=${lastMessageId}`)
         .then(response => response.json())
@@ -163,20 +177,22 @@ document.addEventListener('DOMContentLoaded', function() {
         .catch(error => console.error('Error:', error));
     }
 
-    chatForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        const text = msgInput.value.trim();
-        if(!text) return;
-        msgInput.value = '';
-        const formData = new FormData();
-        formData.append('message', text);
-        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+    if (chatForm) {
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const text = msgInput.value.trim();
+            if(!text) return;
+            msgInput.value = '';
+            const formData = new FormData();
+            formData.append('message', text);
+            formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
 
-        fetch(`/accounts/chat/${userId}/send/`, { method: 'POST', body: formData })
-        .then(res => res.json())
-        .then(data => { if(!data.success) console.error('Błąd:', data.error); })
-        .catch(err => console.error('Error:', err));
-    });
+            fetch(`/accounts/chat/${userId}/send/`, { method: 'POST', body: formData })
+            .then(res => res.json())
+            .then(data => { if(!data.success) console.error('Błąd:', data.error); })
+            .catch(err => console.error('Error:', err));
+        });
+    }
 
     setInterval(checkForNewMessages, 1000);
 });

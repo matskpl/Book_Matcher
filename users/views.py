@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import RegisterForm, ProfileForm
 from django.db.models import Q
-from .models import Profile, BookSwipe, ChatMessage, Friendship, Punishment, get_friendship_status, Report
+from .models import Profile, BookSwipe, ChatMessage, Friendship, get_friendship_status, Report, UserBlock, Punishment
 from books.models import Book
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -11,6 +11,8 @@ from django.contrib import messages
 from django.http import JsonResponse
 import json
 from django.utils import timezone
+from django.db.models import Q
+
 from datetime import timedelta
 def register(request):
     if request.method == 'POST':
@@ -336,12 +338,21 @@ def chat_view(request, user_id, user2_id=None):
         (Q(sender=other_user) & Q(receiver=request.user))
     ).order_by('timestamp')
     friend_status, friend_request_id = get_friend_data(request.user, other_user)
-
+    is_blocked = UserBlock.objects.filter(
+        Q(blocker=request.user, blocked=other_user) | 
+        Q(blocker=other_user, blocked=request.user)
+    ).exists()
+    i_blocked_them = UserBlock.objects.filter(
+        blocker=request.user, 
+        blocked=other_user
+    ).exists()
     context = {
         'other_user': other_user,
         'chat_messages': chat_messages,
         'friend_status': friend_status,
-        'friend_request_id': friend_request_id
+        'friend_request_id': friend_request_id,
+        'is_blocked': is_blocked,
+        'i_blocked_them': i_blocked_them,
     }
 
     return render(request, 'users/chat.html', context)
@@ -431,7 +442,14 @@ def resolve_report(request, report_id):
     report.resolved_by = request.user
     report.resolved_at = timezone.now()
     report.save()
+
+    
     return redirect('admin_reports')
+
+
+
+
+    
 @login_required
 def punishment_page(request):
     punishment = Punishment.objects.filter(
@@ -498,3 +516,24 @@ def lift_punishment(request, user_id):
     else:
         messages.info(request, 'Użytkownik nie ma aktywnej kary.')
     return redirect('user_profile', user_id=user_id)
+
+
+@login_required
+def toggle_block_user(request, user_id):
+    target_user = get_object_or_404(User, id=user_id)
+    
+    if target_user == request.user:
+        messages.error(request, "Nie możesz zablokować siebie.")
+        return redirect('profile')
+
+    block_obj = UserBlock.objects.filter(blocker=request.user, blocked=target_user).first()
+    
+    if block_obj:
+        block_obj.delete()
+        messages.success(request, f"Użytkownik {target_user.username} został odblokowany.")
+    else:
+        UserBlock.objects.create(blocker=request.user, blocked=target_user)
+        messages.success(request, f"Użytkownik {target_user.username} został zablokowany.")
+        
+ 
+    return redirect(request.META.get('HTTP_REFERER', 'home'))
