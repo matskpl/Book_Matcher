@@ -61,8 +61,16 @@ def get_friendship_status(a, b):
     return "none"
 
 class Report(models.Model):
+    USER = 'user'
+    BOOK = 'book'
+    REPORT_TYPE_CHOICES = [
+        (USER, 'User'),
+        (BOOK, 'Book'),
+    ]
+    report_type = models.CharField(max_length=10, choices=REPORT_TYPE_CHOICES, default=USER)
     reporting_user = models.ForeignKey(User, related_name='reports_made', on_delete=models.CASCADE)
-    reported_user = models.ForeignKey(User, related_name='reports_received', on_delete=models.CASCADE)
+    reported_user = models.ForeignKey(User, related_name='reports_received', on_delete=models.CASCADE, null=True, blank=True)
+    reported_book = models.ForeignKey('books.Book', null=True, blank=True, on_delete=models.SET_NULL)
     reason = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     resolved = models.BooleanField(default=False)
