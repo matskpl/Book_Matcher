@@ -9,7 +9,7 @@
     
     <hr>
 
-    <h3>Lista zgłoszeń użytkowników</h3>
+    <h3>Lista zgłoszeń</h3>
 
     {% if reports %}
         <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
@@ -18,6 +18,7 @@
                     <th style="padding: 10px; border: 1px solid #dee2e6;">Status</th>
                     <th style="padding: 10px; border: 1px solid #dee2e6;">Zgłoszony</th>
                     <th style="padding: 10px; border: 1px solid #dee2e6;">Powód</th>
+                    <th style="padding: 10px; border: 1px solid #dee2e6;">Typ zgłoszenia</th>
                     <th style="padding: 10px; border: 1px solid #dee2e6;">Zgłaszający</th>
                     <th style="padding: 10px; border: 1px solid #dee2e6;">Data</th>
                     <th style="padding: 10px; border: 1px solid #dee2e6;">Akcja</th>
@@ -34,12 +35,33 @@
                         {% endif %}
                     </td>
                     <td style="padding: 10px; border: 1px solid #dee2e6;">
-                        <strong>{{ report.reported_user.username }}</strong>
-                        <br>
-                        <a href="{% url 'user_profile' report.reported_user.id %}" style="color: #007bff; text-decoration: none; font-size: 0.8em;">👤 Profil</a>
+                        {% if report.report_type == 'user' %}
+                            <strong>👤 {{ report.reported_user.username }}</strong>
+                            <br>
+                            <a href="{% url 'user_profile' report.reported_user.id %}" style="color: #007bff; text-decoration: none; font-size: 0.8em;">Profil użytkownika</a>
+                        {% elif report.report_type == 'book' %}
+                            {% if report.reported_book %}
+                                <strong>👤 {{ report.reported_user.username }}</strong>
+                                <a href="{% url 'user_profile' report.reported_user.id %}" style="color: #007bff; text-decoration: none; font-size: 0.8em;">Właściciel książki</a>
+                            {% else %}
+                                <strong>👤 {{ report.reported_user.username }}</strong>
+                                <a href="{% url 'user_profile' report.reported_user.id %}" style="color: #007bff; text-decoration: none; font-size: 0.8em;">Właściciel książki</a>
+                            {% endif %}
+                        {% endif %}
                     </td>
                     <td style="padding: 10px; border: 1px solid #dee2e6;">
                         {{ report.reason }}
+                    </td>
+                    <td style="padding: 10px; border: 1px solid #dee2e6; text-align: center;">
+                        {% if report.report_type == 'user' %}
+                            <span style="background-color: #dc3545; color: white; padding: 2px 6px; border-radius: 10px; font-size: 0.7em;">
+                                UŻYTKOWNIK
+                            </span>
+                        {% elif report.report_type == 'book' %}
+                            <span style="background-color: #28a745; color: white; padding: 2px 6px; border-radius: 10px; font-size: 0.7em;">
+                                KSIĄŻKA
+                            </span>
+                        {% endif %}
                     </td>
                     <td style="padding: 10px; border: 1px solid #dee2e6;">
                         {{ report.reporting_user.username }}
@@ -48,15 +70,30 @@
                         {{ report.created_at|date:"d.m.Y H:i" }}
                     </td>
                     <td style="padding: 10px; border: 1px solid #dee2e6; text-align: center;">
-                        <a href="{% url 'admin_chat_view' report.reporting_user.id report.reported_user.id %}" 
-                           style="background-color: #17a2b8; color: white; padding: 3px 6px; text-decoration: none; border-radius: 3px; font-size: 0.75em; display: inline-block; margin-bottom: 3px;">
-                           💬 Czat
-                        </a>
-                        <br>
+                        {% if report.report_type == 'user' %}
+                            <a href="{% url 'admin_chat_view' report.reporting_user.id report.reported_user.id %}" 
+                               style="background-color: #17a2b8; color: white; padding: 3px 6px; text-decoration: none; border-radius: 3px; font-size: 0.75em; display: inline-block; margin-bottom: 3px;">
+                               💬 Zobacz czat
+                            </a>
+                            <br>
+                        {% elif report.report_type == 'book' %}
+                            {% if report.reported_book %}
+                                <a href="{% url 'admin_book_view' report.reported_book.id %}" 
+                                   style="background-color: #fd7e14; color: white; padding: 3px 6px; text-decoration: none; border-radius: 3px; font-size: 0.75em; display: inline-block; margin-bottom: 3px;">
+                                   📖 Zobacz książkę
+                                </a>
+                            {% else %}
+                                <span style="background-color: #6c757d; color: white; padding: 3px 6px; border-radius: 3px; font-size: 0.75em; display: inline-block; margin-bottom: 3px;">
+                                   🗑️ Książka usunięta
+                                </span>
+                            {% endif %}
+                            <br>
+                        {% endif %}
+                        
                         {% if not report.resolved %}
                             <a href="{% url 'resolve_report' report.id %}" 
                                style="background-color: #28a745; color: white; padding: 3px 6px; text-decoration: none; border-radius: 3px; font-size: 0.75em;">
-                               Oznacz jako rozwiązane
+                               ✅ Rozwiąż
                             </a>
                         {% else %}
                             <small>Rozwiązał: {{ report.resolved_by.username }}</small>
