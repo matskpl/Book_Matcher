@@ -72,11 +72,14 @@
         </div>
 
         <div class="controls">
-            <button class="control-btn btn-dislike" onclick="forceSwipe('left')">✕</button>
-            <button type="button" class="btn-nav-action" onclick="openReportPromptBook()" title="Zgłoś książkę" style="background-color: #dc3545; color: white; border: 1px solid #dc3545; font-family: 'Roboto';">
-                    ⚠️ Zgłoś
-            </button>
-            <button class="control-btn btn-like" onclick="forceSwipe('right')">💚</button>
+        <button class="control-btn btn-dislike" onclick="forceSwipe('left')">✕</button>
+        
+        <button type="button" class="control-btn btn-report-icon" onclick="openReportPromptBook()" title="Zgłoś książkę">
+            ⚠️
+        </button>
+        
+        <button class="control-btn btn-like" onclick="forceSwipe('right')">💚</button>
+        </div>
         </div>
         <form id="report-form-book" method="post" action="{% url 'report_book' book.id %}" style="display:none;">
         {% csrf_token %}

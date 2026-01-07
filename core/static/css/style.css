@@ -1023,3 +1023,36 @@ p, div, span {
     border-top: 1px solid #eee;
     width: 100%;
 }
+
+.controls {
+    position: absolute;
+    bottom: -90px;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.control-btn {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    border: none;
+    background: white;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    font-size: 28px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.control-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.btn-report-icon {
+    color: #ffc107;
+    font-size: 24px; 
+}
