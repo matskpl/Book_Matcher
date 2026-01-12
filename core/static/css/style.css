@@ -85,7 +85,19 @@ p, div, span {
     text-decoration: none;
     transition: background-color 0.3s;
 }
-
+.btn-nav-support {
+    background-color: #007bff;
+    color: white !important;
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.3s;
+}
+.btn-nav-support:hover {
+    background-color: #0056b3;
+    text-decoration: none;
+}
 .btn-nav-profile:hover {
     background-color: #0056b3;
     text-decoration: none;
@@ -209,6 +221,7 @@ p, div, span {
     text-align: center;
 }
 
+
 .btn:hover {
     background-color: #0056b3;
 }
@@ -225,15 +238,20 @@ p, div, span {
 }
 
 .auth-link {
-    margin-top: 1.5rem;
-    font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem; 
+}
+
+.auth-link p {
+  margin: 0;
 }
 
 .auth-link a {
     color: #007bff;
     text-decoration: none;
-    font-weight: 500;
-}
+    font-weight: 500;}
 
 .auth-link a:hover {
     text-decoration: underline;

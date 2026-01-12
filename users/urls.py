@@ -31,6 +31,5 @@ urlpatterns = [
     path('punishment/', views.punishment_page, name='punishment_page'),
     path('punish/<int:user_id>/', views.punish_user, name='punish_user'),
     path('lift-punishment/<int:user_id>/', views.lift_punishment, name='lift_punishment'),
-
-    
+    path('support/', views.support_page, name='support'),
 ]

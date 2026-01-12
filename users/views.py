@@ -537,3 +537,5 @@ def toggle_block_user(request, user_id):
         
  
     return redirect(request.META.get('HTTP_REFERER', 'home'))
+def support_page(request):
+    return render(request, 'users/support.html')
