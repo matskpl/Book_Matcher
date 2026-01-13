@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from .models import Book
 from .forms import BookForm
 from django.contrib import messages
+from users.models import BookSwipe, Report
 # Create your views here.
 @login_required
 def add_book(request):
@@ -44,3 +45,28 @@ def delete_book(request, book_id):
     book.delete()
     messages.success(request, f'Książka "{book_title}" została usunięta!')
     return redirect('user_books')
+@login_required
+def report_book(request, book_id):
+    if request.method == 'POST':
+        book = get_object_or_404(Book, id=book_id)
+        report_reason = request.POST.get('report_reason', '').strip()
+        existing_swipe = BookSwipe.objects.filter(user=request.user, book=book).first()
+        if not existing_swipe:
+            BookSwipe.objects.create(
+                user=request.user,
+                book=book,
+                swipe_type='dislike',
+                book_owner=book.added_by
+            )
+        if report_reason:
+            Report.objects.create(
+                reported_user=book.added_by,
+                reporting_user=request.user,
+                report_type=Report.BOOK,
+                reported_book=book,
+                reason=report_reason
+            )
+            messages.success(request, f'Zgłoszenie książki "{book.title}" zostało wysłane.')
+        else:
+            messages.error(request, 'Musisz podać powód zgłoszenia.')
+    return redirect('tinder')

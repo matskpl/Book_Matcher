@@ -147,9 +147,7 @@ def swipe_book(request, book_id):
 
         if _is_match(user_a, user_b):
             return redirect('match', user_b.id)
-
     return redirect('tinder')
-
 def _get_matching_books(user_a, user_b):
     a_liked = BookSwipe.objects.filter(
         user=user_a,
@@ -287,6 +285,7 @@ def user_profile(request, user_id):
             Report.objects.create(
                 reporting_user=request.user,
                 reported_user=user,
+                report_type=Report.USER,
                 reason=reason
             )
             return redirect(request.META.get('HTTP_REFERER', '/'))
@@ -427,7 +426,6 @@ def accept_friend(request, request_id):
 @user_passes_test(lambda u: u.is_superuser)
 def admin_reports(request):
     reports = Report.objects.all().order_by('-created_at')
-    
     return render(request, 'users/admin_reports.html', {
         'reports': reports
     })
@@ -537,5 +535,27 @@ def toggle_block_user(request, user_id):
         
  
     return redirect(request.META.get('HTTP_REFERER', 'home'))
+<<<<<<< HEAD
 def support_page(request):
     return render(request, 'users/support.html')
+=======
+@user_passes_test(lambda u: u.is_superuser)
+def admin_book_view(request, book_id):
+    book = get_object_or_404(Book, id=book_id)
+    report  = Report.objects.filter(
+        reported_book=book,
+        report_type=Report.BOOK
+    ).first()
+    context = {
+        'book': book,
+        'report': report
+    }
+    return render(request, 'users/admin_book_view.html', context)
+@user_passes_test(lambda u: u.is_superuser)
+def admin_delete_book(request, book_id):
+    if request.method == 'POST':
+        book = get_object_or_404(Book, id=book_id)
+        book.delete()
+        messages.success(request, f'Książka "{book.title}" została usunięta.')
+    return redirect('admin_reports')
+>>>>>>> origin/main
