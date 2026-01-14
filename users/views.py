@@ -535,6 +535,8 @@ def toggle_block_user(request, user_id):
         
  
     return redirect(request.META.get('HTTP_REFERER', 'home'))
+def support_page(request):
+    return render(request, 'users/support.html')
 @user_passes_test(lambda u: u.is_superuser)
 def admin_book_view(request, book_id):
     book = get_object_or_404(Book, id=book_id)
