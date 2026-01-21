@@ -14,7 +14,7 @@ BookMatcher to aplikacja webowa do wymiany książek z mechaniką dopasowań (sw
 ## Stos technologiczny
 
 - Python / Django
-- SQLite (domyślnie w repo)
+- PostgreSQL
 - HTML/CSS/JS
 - Docker (opcjonalnie)
 
@@ -22,25 +22,38 @@ BookMatcher to aplikacja webowa do wymiany książek z mechaniką dopasowań (sw
 
 - Python 3.10+
 - pip
+- PostgreSQL (jeśli uruchamiasz bez Dockera)
+
+## Zmienne środowiskowe
+
+Projekt korzysta z PostgreSQL i wymaga ustawienia poniższych zmiennych:
+
+- `POSTGRES_DB`
+- `POSTGRES_USER`
+- `POSTGRES_PASSWORD`
+- `POSTGRES_HOST`
+- `POSTGRES_PORT` (opcjonalnie, domyślnie 5432)
 
 ## Szybki start (lokalnie)
 
-1. Zainstaluj zależności:
+1. Ustaw zmienne środowiskowe PostgreSQL w systemie.
+2. Zainstaluj zależności:
 	- `pip install -r requirements.txt`
-2. Wykonaj migracje:
+3. Wykonaj migracje:
 	- `python manage.py migrate`
-3. (Opcjonalnie) utwórz admina:
+4. (Opcjonalnie) utwórz admina:
 	- `python manage.py createsuperuser`
-4. Uruchom serwer:
+5. Uruchom serwer:
 	- `python manage.py runserver`
 
 Aplikacja będzie dostępna pod adresem: http://127.0.0.1:8000/
 
 ## Szybki start (Docker)
 
-1. Uruchom:
+1. Uzupełnij plik `.env` (wartości dla PostgreSQL).
+2. Uruchom:
 	- `docker-compose up --build`
-2. Aplikacja będzie dostępna pod: http://127.0.0.1:8000/
+3. Aplikacja będzie dostępna pod: http://127.0.0.1:8000/
 
 ## Struktura projektu
 
@@ -52,8 +65,8 @@ Aplikacja będzie dostępna pod adresem: http://127.0.0.1:8000/
 
 ## Konfiguracja
 
-Domyślnie używana jest baza SQLite (`db.sqlite3`). Jeśli chcesz użyć innej bazy, zaktualizuj ustawienia w `config/settings.py`.
+Połączenie z PostgreSQL jest konfigurowane przez zmienne środowiskowe w `config/settings.py`.
 
 ## Licencja
 
-Brak zdefiniowanej licencji. Dodaj odpowiednią licencję przed publikacją publiczną.
+MIT. Zobacz plik LICENSE.
